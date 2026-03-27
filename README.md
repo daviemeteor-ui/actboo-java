@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ACTBOO Platform - Java Spring Boot 微服务后端
 
 ## 技术栈
@@ -71,3 +72,7 @@ java -jar actboo-finance/target/actboo-finance-1.0.0.jar
 ## 前端对接
 前端 `server.py` Python演示版继续可用（端口3000）。
 Java后端启动后，前端 HTML 可将 API 请求指向 `http://localhost:8080`。
+=======
+# actboo-java
+actboo-saas 
+>>>>>>> 9d4a5df9fe112136fcf71b2daa9407c2b279de4f
