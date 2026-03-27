@@ -1,0 +1,38 @@
+version: '3.8'
+# NOTE: MySQL(3306) and Redis(6379) are already running on your machine.
+# This docker-compose is OPTIONAL - only use if you want Docker-managed instances.
+# If your existing MySQL/Redis are running, just run the Java services directly.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: actboo-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: actboo
+      MYSQL_USER: actboo
+      MYSQL_PASSWORD: Actboo@2026
+    ports:
+      - "3307:3306"   # Using 3307 to avoid conflict with your existing MySQL on 3306
+    volumes:
+      - actboo-mysql-data:/var/lib/mysql
+      - ./init-sql:/docker-entrypoint-initdb.d
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: actboo-redis
+    ports:
+      - "6380:6379"   # Using 6380 to avoid conflict with your existing Redis on 6379
+    volumes:
+      - actboo-redis-data:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  actboo-mysql-data:
+  actboo-redis-data:

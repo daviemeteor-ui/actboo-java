@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>ACTBOO 优化师俱乐部</title>
+<style>
+:root{--bg:#030508;--bg1:#070A14;--bg2:#0C1020;--accent:#3B6EFF;--accent2:#00D4FF;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--gold:#F5C518;--purple:#8b5cf6;--border:rgba(255,255,255,.08);--text:#E8ECF8;--text2:#8B94B8;--text3:#3A4268;--r:12px;--tabh:60px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden}
+button{cursor:pointer;font-family:inherit;border:none}
+
+/* ─ Layout ─ */
+.app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;background:var(--bg)}
+.page{flex:1;overflow-y:auto;padding-bottom:calc(var(--tabh) + 8px)}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--tabh);background:rgba(7,10,20,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;align-items:center;z-index:100}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;cursor:pointer;transition:all .2s}
+.tab-ico{font-size:20px;transition:transform .2s}
+.tab-lbl{font-size:10px;color:var(--text3);transition:color .2s}
+.tab.active .tab-lbl{color:var(--accent2)}.tab.active .tab-ico{transform:scale(1.15)}
+
+/* ─ Header ─ */
+.hdr{padding:52px 16px 16px;background:linear-gradient(180deg,rgba(59,110,255,.08),transparent)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hdr-title{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.hdr-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+
+/* ─ Banner ─ */
+.banner-wrap{padding:0 16px 16px;overflow:hidden}
+.banner{height:140px;border-radius:var(--r);background:linear-gradient(135deg,rgba(59,110,255,.25),rgba(0,212,255,.15));display:flex;flex-direction:column;justify-content:flex-end;padding:16px;position:relative;overflow:hidden}
+.banner::before{content:'';position:absolute;top:-30px;right:-20px;width:140px;height:140px;background:rgba(59,110,255,.1);border-radius:50%;border:1px solid rgba(59,110,255,.2)}
+.banner-tag{font-size:10px;color:var(--accent2);background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);padding:2px 8px;border-radius:100px;width:fit-content;margin-bottom:6px}
+.banner-title{font-size:18px;font-weight:800;line-height:1.2}
+.banner-sub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ─ Quick stats ─ */
+.qstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+.qs{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
+.qs-v{font-size:20px;font-weight:700;color:var(--accent2)}
+.qs-l{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ─ Section ─ */
+.sec{padding:0 16px 20px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:700}
+.sec-more{font-size:12px;color:var(--accent2)}
+
+/* ─ Task cards ─ */
+.task-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;transition:all .2s;position:relative;overflow:hidden}
+.task-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.task-card.accepted::before{background:var(--green)}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tc-name{font-size:14px;font-weight:700;line-height:1.3;flex:1}
+.tc-reward{font-size:18px;font-weight:800;color:var(--gold);white-space:nowrap}
+.tc-reward span{font-size:10px;color:var(--text3);font-weight:400}
+.tc-adv{font-size:11px;color:var(--text3);margin-bottom:8px}
+.tc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tc-badge{padding:2px 8px;border-radius:100px;font-size:10px;font-weight:500}
+.b-lv{background:rgba(59,110,255,.1);color:var(--accent);border:1px solid rgba(59,110,255,.2)}
+.b-quo{background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.b-acc{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.tc-btn{margin-left:auto;padding:6px 16px;border-radius:8px;font-size:12px;font-weight:600;background:linear-gradient(135deg,var(--accent),#2040c0);color:#fff;transition:opacity .2s}
+.tc-btn:disabled{opacity:.5;cursor:not-allowed}
+.tc-btn.done{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+
+/* ─ Article cards ─ */
+.art-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.art-ico{width:54px;height:54px;border-radius:8px;background:linear-gradient(135deg,rgba(59,110,255,.2),rgba(0,212,255,.1));display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.art-info{flex:1;min-width:0}
+.art-title{font-size:13px;font-weight:700;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.art-meta{font-size:10px;color:var(--text3);margin-top:5px;display:flex;gap:8px}
+.art-cat{padding:1px 6px;background:rgba(59,110,255,.1);border-radius:100px;color:var(--accent);font-size:9px}
+
+/* ─ Course cards ─ */
+.course-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.course-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cc-thumb{height:80px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(236,72,153,.15));display:grid;place-items:center;font-size:28px}
+.cc-body{padding:10px}
+.cc-title{font-size:12px;font-weight:700;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cc-price{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold)}
+.cc-price.free{color:var(--green)}
+.cc-lv{font-size:9px;color:var(--text3);margin-top:2px}
+
+/* ─ Profile page ─ */
+.prof-header{padding:52px 16px 20px;background:linear-gradient(180deg,rgba(59,110,255,.08),transparent);display:flex;align-items:center;gap:14px}
+.prof-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;flex-shrink:0}
+.prof-name{font-size:18px;font-weight:800}
+.prof-un{font-size:12px;color:var(--text3);margin-top:2px}
+.prof-lv{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.2);border-radius:100px;font-size:11px;color:var(--gold);font-weight:600}
+.wallet-card{margin:0 16px 16px;background:linear-gradient(135deg,rgba(59,110,255,.15),rgba(0,212,255,.08));border:1px solid rgba(59,110,255,.2);border-radius:var(--r);padding:16px}
+.wc-label{font-size:11px;color:var(--text2);margin-bottom:6px}
+.wc-bal{font-size:32px;font-weight:800;color:var(--accent2)}
+.wc-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.wc-acts{display:flex;gap:8px;margin-top:12px}
+.wc-btn{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:600;text-align:center}
+.wc-p{background:linear-gradient(135deg,var(--accent),#2040c0);color:#fff}
+.wc-s{background:var(--bg2);border:1px solid var(--border);color:var(--text2)}
+.menu-list{margin:0 16px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s}
+.menu-item:last-child{border-bottom:none}.menu-item:hover{background:rgba(255,255,255,.02)}
+.mi-ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.mi-txt{flex:1}.mi-name{font-size:13px;font-weight:600}.mi-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.mi-arr{font-size:16px;color:var(--text3)}
+
+/* ─ My tasks (in profile tab) ─ */
+.my-task{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.mt-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mt-title{font-size:13px;font-weight:700}
+.mt-reward{font-size:14px;font-weight:700;color:var(--gold)}
+.mt-status{font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.mt-status.done{background:rgba(34,197,94,.1);color:var(--green);border-color:rgba(34,197,94,.2)}
+.mt-meta{font-size:11px;color:var(--text3)}
+
+/* ─ Empty ─ */
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.e-ico{font-size:36px;margin-bottom:10px}
+.e-t{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.e-s{font-size:12px}
+
+/* ─ Toast ─ */
+#toasts{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:999;pointer-events:none;width:90%;max-width:400px}
+.toast{padding:10px 16px;border-radius:9px;font-size:12px;text-align:center;border:1px solid;animation:tin .3s ease;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.tok{background:rgba(4,8,18,.96);border-color:rgba(34,197,94,.3);color:var(--green)}
+.ter{background:rgba(4,8,18,.96);border-color:rgba(239,68,68,.3);color:var(--red)}
+.tin2{background:rgba(4,8,18,.96);border-color:rgba(59,110,255,.3);color:var(--accent2)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ─ Loading skeleton ─ */
+.skel{background:linear-gradient(90deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg1) 100%);background-size:200% 100%;animation:sk 1.5s infinite;border-radius:6px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Pages -->
+  <div class="page" id="page-home" style="display:block">
+    <div class="hdr">
+      <div class="hdr-top">
+        <div>
+          <div style="font-size:11px;color:var(--text3)">欢迎回来 👋</div>
+          <div class="hdr-title">ACTBOO 俱乐部</div>
+        </div>
+        <div class="hdr-av" id="h-av">A</div>
+      </div>
+    </div>
+    <div class="banner-wrap">
+      <div class="banner">
+        <div class="banner-tag">最新活动</div>
+        <div class="banner-title">Facebook广告<br>高薪代投招募</div>
+        <div class="banner-sub">名额有限，立即接单 →</div>
+      </div>
+    </div>
+    <div class="qstats" id="h-stats">
+      <div class="qs"><div class="sc-v skel" style="height:24px;width:60%;margin:0 auto 4px"></div><div class="qs-l">钱包余额</div></div>
+      <div class="qs"><div class="sc-v skel" style="height:24px;width:60%;margin:0 auto 4px"></div><div class="qs-l">接单数量</div></div>
+      <div class="qs"><div class="sc-v skel" style="height:24px;width:60%;margin:0 auto 4px"></div><div class="qs-l">会员等级</div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title">🔥 热门任务</div>
+        <div class="sec-more" onclick="switchTab('tasks')">全部 →</div>
+      </div>
+      <div id="home-tasks"><div class="skel" style="height:90px;border-radius:12px;margin-bottom:10px"></div><div class="skel" style="height:90px;border-radius:12px"></div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title">📰 最新资讯</div>
+        <div class="sec-more" onclick="switchTab('learn')">更多 →</div>
+      </div>
+      <div id="home-articles"><div class="skel" style="height:70px;border-radius:12px;margin-bottom:10px"></div><div class="skel" style="height:70px;border-radius:12px"></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-tasks" style="display:none">
+    <div class="hdr">
+      <div class="hdr-top">
+        <div class="hdr-title">💼 代投任务广场</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div id="task-list"><div class="e-ico">⏳</div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-learn" style="display:none">
+    <div class="hdr">
+      <div class="hdr-top">
+        <div class="hdr-title">🎓 学习中心</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr"><div class="sec-title">📰 最新资讯</div></div>
+      <div id="art-list"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr"><div class="sec-title">📚 精选课程</div></div>
+      <div class="course-grid" id="course-list"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-profile" style="display:none">
+    <div class="prof-header">
+      <div class="prof-av" id="p-av">A</div>
+      <div>
+        <div class="prof-name" id="p-name">加载中</div>
+        <div class="prof-un" id="p-un">@-</div>
+        <div class="prof-lv">⭐ <span id="p-lv">Lv.1</span> 初级优化师</div>
+      </div>
+    </div>
+    <div class="wallet-card">
+      <div class="wc-label">💰 钱包余额</div>
+      <div class="wc-bal" id="p-bal">¥0.00</div>
+      <div class="wc-sub" id="p-income">历史总收入：¥0.00</div>
+      <div class="wc-acts">
+        <button class="wc-btn wc-p" onclick="toast('提现功能对接中','in2')">申请提现</button>
+        <button class="wc-btn wc-s" onclick="switchToMyTasks()">查看流水</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr"><div class="sec-title">📋 我的任务</div><div class="sec-more" id="mt-more" onclick="switchToMyTasks()">全部</div></div>
+      <div id="my-tasks-preview"></div>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item"><div class="mi-ico" style="background:rgba(59,110,255,.1)">👤</div><div class="mi-txt"><div class="mi-name">编辑资料</div><div class="mi-sub">修改昵称、手机等信息</div></div><div class="mi-arr">›</div></div>
+      <div class="menu-item"><div class="mi-ico" style="background:rgba(34,197,94,.1)">🔒</div><div class="mi-txt"><div class="mi-name">账号安全</div><div class="mi-sub">修改密码、绑定手机</div></div><div class="mi-arr">›</div></div>
+      <div class="menu-item" onclick="openAuditApply()"><div class="mi-ico" style="background:rgba(34,197,94,.1)">🔐</div><div class="mi-txt"><div class="mi-name">实名认证</div><div class="mi-sub">认证后解锁更多高薪任务</div></div><div class="mi-arr">›</div></div>
+      <div class="menu-item"><div class="mi-ico" style="background:rgba(245,197,24,.1)">🏆</div><div class="mi-txt"><div class="mi-name">成长体系</div><div class="mi-sub">查看等级规则和奖励</div></div><div class="mi-arr">›</div></div>
+      <div class="menu-item"><div class="mi-ico" style="background:rgba(139,92,246,.1)">📞</div><div class="mi-txt"><div class="mi-name">联系客服</div><div class="mi-sub">7×12小时在线支持</div></div><div class="mi-arr">›</div></div>
+    </div>
+    <div class="menu-list" style="margin-bottom:20px">
+      <div class="menu-item" onclick="doLogout()" style="color:var(--red)">
+        <div class="mi-ico" style="background:rgba(239,68,68,.08)">🚪</div>
+        <div class="mi-txt"><div class="mi-name" style="color:var(--red)">退出登录</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab active" id="tab-home" onclick="switchTab('home')">
+      <span class="tab-ico">🏠</span>
+      <span class="tab-lbl">首页</span>
+    </div>
+    <div class="tab" id="tab-tasks" onclick="switchTab('tasks')">
+      <span class="tab-ico">💼</span>
+      <span class="tab-lbl">任务</span>
+    </div>
+    <div class="tab" id="tab-learn" onclick="switchTab('learn')">
+      <span class="tab-ico">🎓</span>
+      <span class="tab-lbl">学习</span>
+    </div>
+    <div class="tab" id="tab-profile" onclick="switchTab('profile')">
+      <span class="tab-ico">👤</span>
+      <span class="tab-lbl">我的</span>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+'use strict'
+let token = localStorage.getItem('token'), userInfo = {}
+try { userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}') } catch {}
+if (!token) { showWxLogin(); }
+
+const $ = id => document.getElementById(id)
+
+// ── 微信登录弹层 ───────────────────────────────────
+function showWxLogin() {
+  const ov = document.createElement('div')
+  ov.id = 'wx-login-ov'
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--bg1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px'
+  ov.innerHTML = `
+    <div style="font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">ACTBOO</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text)">优化师俱乐部</div>
+    <div style="width:180px;height:180px;background:#fff;border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:#333">
+        <div style="font-size:52px">📱</div>
+        <div style="font-size:11px;color:#666;text-align:center;line-height:1.5">微信扫码<br/>关注公众号登录</div>
+      </div>
+      <div style="position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#07C160,transparent);animation:wscan 2.5s ease-in-out infinite"></div>
+    </div>
+    <div style="text-align:center;color:var(--text2);font-size:13px;line-height:1.7">
+      扫描二维码，关注 <span style="color:#07C160;font-weight:700">ACTBOO官方号</span> 即可登录<br/>
+      <span style="font-size:11px;color:var(--text3)">首次登录自动创建账号，免注册</span>
+    </div>
+    <style>@keyframes wscan{0%{top:10%}50%{top:85%}100%{top:10%}}</style>
+    <button onclick="wxDemoLoginH5(this)" style="width:100%;max-width:280px;padding:14px;background:linear-gradient(135deg,#07C160,#06AD56);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit">
+      <span>🟢</span> 演示：模拟微信登录
+    </button>
+    <div style="font-size:12px;color:var(--text3);text-align:center">
+      已有账号？<a href="/login" style="color:var(--accent)">账号密码登录</a>
+    </div>
+  `
+  document.body.appendChild(ov)
+}
+
+async function wxDemoLoginH5(btn) {
+  btn.disabled = true
+  btn.innerHTML = '<span style="width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block"></span> 授权中...'
+  await new Promise(r => setTimeout(r, 1200))
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username:'demo_optimizer', password:'123456', userType:'optimizer'})
+    })
+    const data = await res.json()
+    if (data.code === 200) {
+      localStorage.setItem('token', data.data.accessToken)
+      localStorage.setItem('userInfo', JSON.stringify(data.data))
+      token = data.data.accessToken
+      try { userInfo = data.data } catch{}
+      document.getElementById('wx-login-ov')?.remove()
+      init()
+    } else {
+      btn.disabled = false
+      btn.innerHTML = '<span>🟢</span> 重试微信登录'
+    }
+  } catch(e) {
+    btn.disabled = false
+    btn.innerHTML = '<span>🟢</span> 重试'
+  }
+}
+
+function toast(msg, t = 'in2') {
+  const el = document.createElement('div'); el.className = `toast t${t}`; el.textContent = msg
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 3000)
+}
+const fmtM = v => '¥' + (+v || 0).toLocaleString('zh', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+async function api(path, opts = {}) {
+  try {
+    const r = await fetch('/api' + path, {
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      ...opts
+    })
+    return await r.json()
+  } catch (e) { toast('网络错误', 'ter'); return { code: 500, data: null } }
+}
+
+let currentTab = 'home', myOrders = []
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none')
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+  $(`page-${tab}`).style.display = 'block'
+  $(`tab-${tab}`)?.classList.add('active')
+  if (currentTab !== tab) { currentTab = tab; pageInited[tab] ? null : loadPage(tab) }
+}
+
+const pageInited = { home: false, tasks: false, learn: false, profile: false }
+
+async function loadPage(tab) {
+  pageInited[tab] = true
+  if (tab === 'home') await loadHome()
+  else if (tab === 'tasks') await loadTasks()
+  else if (tab === 'learn') await loadLearn()
+  else if (tab === 'profile') await loadProfile()
+}
+
+// ── Home ──────────────────────────────────────────────
+async function loadHome() {
+  const [pd, td, ad] = await Promise.all([
+    api('/user/profile'), api('/task/list?pageSize=3'), api('/cms/articles?pageSize=3')
+  ])
+  const u = pd.data || {}
+  userInfo = u
+  const nick = u.nickname || u.username || '优化师'
+  $('h-av').textContent = nick[0].toUpperCase()
+  const myOrdersD = await api('/task/my')
+  myOrders = myOrdersD.data || []
+
+  $('h-stats').innerHTML = `
+    <div class="qs"><div class="qs-v">${fmtM(u.walletBalance || 0)}</div><div class="qs-l">钱包余额</div></div>
+    <div class="qs"><div class="qs-v">${myOrders.length}</div><div class="qs-l">接单数量</div></div>
+    <div class="qs"><div class="qs-v" style="color:var(--gold)">Lv.${u.level || 1}</div><div class="qs-l">会员等级</div></div>
+  `
+  const tasks = td.data?.list || []
+  $('home-tasks').innerHTML = tasks.length ? tasks.map(t => renderTaskCard(t, true)).join('') :
+    '<div class="empty"><div class="e-ico">💼</div><div class="e-t">暂无任务</div></div>'
+
+  const arts = ad.data?.list || []
+  $('home-articles').innerHTML = arts.length ? arts.map(renderArtCard).join('') :
+    '<div class="empty"><div class="e-ico">📰</div><div class="e-t">暂无资讯</div></div>'
+}
+
+// ── Tasks ─────────────────────────────────────────────
+async function loadTasks() {
+  $('task-list').innerHTML = '<div class="skel" style="height:120px;border-radius:12px;margin-bottom:10px"></div>'.repeat(3)
+  const [td, od] = await Promise.all([api('/task/list?pageSize=30'), api('/task/my')])
+  myOrders = od.data || []
+  const tasks = td.data?.list || []
+  $('task-list').innerHTML = tasks.length ? tasks.map(t => renderTaskCard(t)).join('') :
+    '<div class="empty"><div class="e-ico">💼</div><div class="e-t">暂无开放任务</div><div class="e-s">稍后再来看看</div></div>'
+}
+
+function renderTaskCard(t, compact = false) {
+  const myOrder = myOrders.find(o => o.task_id === t.id)
+  const accepted = !!myOrder
+  return `
+    <div class="task-card ${accepted ? 'accepted' : ''}" onclick="openTaskDetail(${t.id})">
+      <div class="tc-top">
+        <div class="tc-name">${t.title}</div>
+        <div>
+          <div class="tc-reward">${fmtM(t.reward)}<span>/单</span></div>
+        </div>
+      </div>
+      <div class="tc-adv">📢 ${t.advertiser || '匿名广告主'}</div>
+      <div class="tc-meta">
+        <span class="tc-badge b-lv">Lv.${t.required_level || 1}+ 可接</span>
+        <span class="tc-badge b-quo">${t.quota === 0 ? '不限名额' : `剩余${t.quota - (t.accepted_count || 0)}名`}</span>
+        ${accepted ? '<span class="tc-badge b-acc">✓ 已接单</span>' : ''}
+        ${!compact ? `<button class="tc-btn ${accepted ? 'done' : ''}" onclick="acceptTask(${t.id})" ${accepted || t.status !== 1 ? 'disabled' : ''}>${accepted ? '已接单' : '立即接单'}</button>` : ''}
+      </div>
+    </div>`
+}
+
+async function acceptTask(tid) {
+  const d = await api(`/task/${tid}/accept`, { method: 'POST' })
+  if (d.code === 200) { toast('接单成功！请及时完成任务', 'tok'); pageInited.tasks = false; loadTasks() }
+  else toast(d.msg, 'ter')
+}
+
+// ── Task Detail Modal ─────────────────────────────────
+async function openTaskDetail(tid){
+  const d=await api(`/task/${tid}/detail`)
+  const t=d.data||{};const o=t.myOrder
+  const accepted=!!o,done=o&&o.status===1
+
+  // 全屏遮罩详情页
+  const ov=document.createElement('div')
+  ov.style.cssText='position:fixed;inset:0;background:var(--bg1);z-index:200;overflow-y:auto;padding:52px 16px 80px'
+  ov.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <button onclick="this.closest('[style]').remove()" style="width:36px;height:36px;background:var(--bg2);border:1px solid var(--border);border-radius:50%;color:var(--text2);font-size:18px;display:grid;place-items:center">‹</button>
+      <span style="font-size:16px;font-weight:700">任务详情</span>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+      <div style="font-size:18px;font-weight:800;line-height:1.4;margin-bottom:10px">${t.title}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:26px;font-weight:800;color:var(--gold)">${fmtM(t.reward)}<span style="font-size:12px;color:var(--text3);font-weight:400">/单</span></span>
+        <span style="margin-left:auto;padding:3px 10px;background:${t.status===1?'rgba(34,197,94,.1)':'rgba(139,148,184,.1)'};border-radius:100px;font-size:11px;color:${t.status===1?'var(--green)':'var(--text2)'}">${t.status===1?'进行中':'已截止'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${[['📢 广告主',t.advertiser||'匿名'],['👑 所需等级',`Lv.${t.required_level||1}+`],['👥 名额',t.quota===0?'不限名额':`剩余${Math.max(t.quota-(t.accepted_count||0),0)}名`],['📅 截止时间',t.deadline||'长期有效']].map(([l,v])=>`<div style="padding:10px;background:var(--bg1);border-radius:8px"><div style="font-size:10px;color:var(--text3);margin-bottom:3px">${l}</div><div style="font-size:13px;font-weight:600">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    ${t.description?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px"><div style="font-size:12px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">任务说明</div><div style="font-size:13px;line-height:1.8;color:var(--text2);white-space:pre-wrap">${t.description}</div></div>`:''}
+    ${accepted&&!done?`
+    <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:14px;padding:16px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px">✓ 已接单 - 提交完成情况</div>
+      <textarea id="task-proof" rows="3" style="width:100%;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;resize:none" placeholder="填写投放数据、截图说明等（选填）..."></textarea>
+      <button onclick="submitTask(${tid},this)" style="width:100%;margin-top:10px;padding:12px;background:linear-gradient(135deg,var(--green),#10b981);border-radius:10px;color:#fff;font-size:14px;font-weight:700">💰 提交完成，领取 ${fmtM(t.reward)} 酬劳</button>
+    </div>`:done?`
+    <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:14px;padding:16px;margin-bottom:16px;text-align:center">
+      <div style="font-size:28px;margin-bottom:8px">🎉</div>
+      <div style="font-size:15px;font-weight:700;color:var(--green)">任务已完成</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:4px">酬劳 ${fmtM(t.reward)} 已到账钱包</div>
+    </div>`:''}
+    ${!accepted&&t.status===1?`<button onclick="acceptAndRefresh(${tid},this)" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#2040c0);border-radius:12px;color:#fff;font-size:15px;font-weight:700">立即接单</button>`:''}
+  `
+  document.body.appendChild(ov)
+}
+
+async function submitTask(tid,btn){
+  const proof=document.getElementById('task-proof')?.value||''
+  btn.textContent='提交中...';btn.disabled=true
+  const d=await api(`/task/${tid}/submit`,{method:'POST',body:JSON.stringify({proof})})
+  if(d.code===200){
+    toast('提交成功！酬劳已到账','tok')
+    btn.closest('[style]').remove()
+    pageInited.tasks=false;pageInited.profile=false
+    if(currentTab==='tasks')loadTasks()
+    else if(currentTab==='profile')loadProfile()
+  }else{toast(d.msg,'ter');btn.textContent=`提交完成，领取酬劳`;btn.disabled=false}
+}
+
+async function acceptAndRefresh(tid,btn){
+  btn.textContent='接单中...';btn.disabled=true
+  const d=await api(`/task/${tid}/accept`,{method:'POST'})
+  if(d.code===200){
+    toast('接单成功！','tok')
+    btn.closest('[style]').remove()
+    await openTaskDetail(tid)  // 重新打开详情（显示提交入口）
+    pageInited.tasks=false;loadTasks()
+  }else{toast(d.msg,'ter');btn.textContent='立即接单';btn.disabled=false}
+}
+
+// ── 资质认证申请 ──────────────────────────────────────
+function openAuditApply(){
+  const ov=document.createElement('div')
+  ov.style.cssText='position:fixed;inset:0;background:var(--bg1);z-index:200;overflow-y:auto;padding:52px 16px 80px'
+  ov.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <button onclick="this.closest('[style]').remove()" style="width:36px;height:36px;background:var(--bg2);border:1px solid var(--border);border-radius:50%;color:var(--text2);font-size:18px;display:grid;place-items:center">‹</button>
+      <span style="font-size:16px;font-weight:700">实名认证申请</span>
+    </div>
+    <div style="background:rgba(59,110,255,.06);border:1px solid rgba(59,110,255,.15);border-radius:12px;padding:14px;margin-bottom:16px;font-size:12px;color:var(--text2);line-height:1.7">
+      🔐 认证后可解锁更多高薪任务、提升等级上限、申请优质广告账号资源
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <label style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">真实姓名 *</label>
+        <input id="au-name" style="padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none" placeholder="与身份证一致"/>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <label style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">身份证号 *</label>
+        <input id="au-id" style="padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none" placeholder="18位身份证号码"/>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <label style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">工作经验 *</label>
+        <textarea id="au-exp" rows="3" style="padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;resize:none" placeholder="描述你的广告投放工作经历，从事年限等..."></textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <label style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">平台经验</label>
+        <textarea id="au-plat" rows="2" style="padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;resize:none" placeholder="曾使用过哪些广告平台，历史消耗规模等..."></textarea>
+      </div>
+      <button onclick="submitAudit(this)" style="padding:14px;background:linear-gradient(135deg,var(--accent),#2040c0);border-radius:12px;color:#fff;font-size:15px;font-weight:700;margin-top:4px">提交认证申请</button>
+    </div>
+  `
+  document.body.appendChild(ov)
+}
+
+async function submitAudit(btn){
+  const name=document.getElementById('au-name').value.trim()
+  const idCard=document.getElementById('au-id').value.trim()
+  const exp=document.getElementById('au-exp').value.trim()
+  if(!name||!idCard||!exp){toast('请填写必填项','ter');return}
+  btn.textContent='提交中...';btn.disabled=true
+  const d=await api('/audit/submit',{method:'POST',body:JSON.stringify({realName:name,idCard,workExperience:exp,platformExp:document.getElementById('au-plat').value})})
+  if(d.code===200){toast('认证申请已提交，等待审核','tok');btn.closest('[style]').remove()}
+  else{toast(d.msg,'ter');btn.textContent='提交认证申请';btn.disabled=false}
+}
+
+// ── Learn ─────────────────────────────────────────────
+async function loadLearn() {
+  const [ad, cd] = await Promise.all([api('/cms/articles?pageSize=10'), api('/cms/courses?pageSize=8')])
+  const arts = ad.data?.list || [], courses = cd.data?.list || []
+
+  $('art-list').innerHTML = arts.length ? arts.map(renderArtCard).join('') :
+    '<div class="empty"><div class="e-ico">📰</div><div class="e-t">暂无资讯</div></div>'
+
+  const icos = ['📘', '🎬', '📊', '⚡', '🔥', '💡', '🎯', '🚀']
+  $('course-list').innerHTML = courses.length ? courses.map((c, i) => `
+    <div class="course-card" onclick="toast('课程详情页开发中','in2')">
+      <div class="cc-thumb">${icos[i % icos.length]}</div>
+      <div class="cc-body">
+        <div class="cc-title">${c.title}</div>
+        <div class="cc-price ${c.price > 0 ? '' : 'free'}">${c.price > 0 ? fmtM(c.price) : '🆓 免费'}</div>
+        <div class="cc-lv">Lv.${c.required_level || 1}+ · ${c.category || '广告投放'}</div>
+      </div>
+    </div>`).join('') :
+    '<div class="empty" style="grid-column:1/-1"><div class="e-ico">🎓</div><div class="e-t">暂无课程</div></div>'
+}
+
+function renderArtCard(a) {
+  const icos = { '资讯': '📰', '干货': '💡', '案例': '🔥', '公告': '📢', '活动': '🎉' }
+  return `
+    <div class="art-card" onclick="toast('文章详情页开发中','in2')">
+      <div class="art-ico">${icos[a.category] || '📄'}</div>
+      <div class="art-info">
+        <div class="art-title">${a.title}</div>
+        <div class="art-meta">
+          <span class="art-cat">${a.category || '资讯'}</span>
+          <span>${(a.published_at || a.created_at || '').substring(0, 10)}</span>
+          ${a.view_count ? `<span>👁 ${a.view_count}</span>` : ''}
+        </div>
+      </div>
+    </div>`
+}
+
+// ── Profile ───────────────────────────────────────────
+async function loadProfile() {
+  const [pd, od] = await Promise.all([api('/user/profile'), api('/task/my')])
+  const u = pd.data || {}
+  myOrders = od.data || []
+  userInfo = u
+  const nick = u.nickname || u.username || '优化师'
+  $('p-av').textContent = nick[0].toUpperCase()
+  $('p-name').textContent = nick
+  $('p-un').textContent = '@' + (u.username || '-')
+  $('p-lv').textContent = `Lv.${u.level || 1}`
+  $('p-bal').textContent = fmtM(u.walletBalance || 0)
+  $('p-income').textContent = `历史总收入：${fmtM(u.totalIncome || 0)}`
+
+  const statusMap = { 0: '进行中', 1: '已完成', 2: '已取消' }
+  $('my-tasks-preview').innerHTML = myOrders.slice(0, 3).length ? myOrders.slice(0, 3).map(o => `
+    <div class="my-task">
+      <div class="mt-top">
+        <div class="mt-title">${o.title || '任务'}</div>
+        <div class="mt-reward">${fmtM(o.task_reward || o.reward || 0)}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="mt-meta">📢 ${o.advertiser || '-'} · ${(o.accepted_at || '').substring(0, 10)}</div>
+        <span class="mt-status ${o.status === 1 ? 'done' : ''}">${statusMap[o.status] || '进行中'}</span>
+      </div>
+    </div>`).join('') :
+    '<div class="empty" style="padding:20px"><div class="e-ico">📋</div><div class="e-t">还没有接过任务</div><div class="e-s" style="cursor:pointer;color:var(--accent2)" onclick="switchTab(\'tasks\')">去任务广场看看 →</div></div>'
+}
+
+function switchToMyTasks() { switchTab('tasks') }
+function doLogout() { localStorage.removeItem('token'); localStorage.removeItem('userInfo'); location.href = '/login' }
+
+// Boot
+loadPage('home')
+
+if (token) init()
+</script>
+</body>
+</html>

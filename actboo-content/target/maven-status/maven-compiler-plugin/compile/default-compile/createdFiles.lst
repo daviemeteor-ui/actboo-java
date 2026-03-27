@@ -1,0 +1,13 @@
+com\actboo\content\controller\TaskController.class
+com\actboo\content\mapper\ContentTaskMapper.class
+com\actboo\content\mapper\UserTaskOrderMapper.class
+com\actboo\content\controller\ArticleController.class
+com\actboo\content\entity\ContentCourse.class
+com\actboo\content\ContentApplication.class
+com\actboo\content\controller\CourseController.class
+com\actboo\content\mapper\ContentCourseMapper.class
+com\actboo\content\mapper\ContentArticleMapper.class
+com\actboo\content\config\ContentSecurityConfig.class
+com\actboo\content\entity\ContentArticle.class
+com\actboo\content\entity\ContentTask.class
+com\actboo\content\entity\UserTaskOrder.class

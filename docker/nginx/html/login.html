@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>登录 - ACTBOO</title>
+<style>
+:root{--bg:#04060D;--bg1:#080C18;--sur:rgba(255,255,255,.04);--bor:rgba(255,255,255,.08);--acc:#3B6EFF;--acc2:#00D4FF;--grn:#22C55E;--red:#EF4444;--text:#F0F2FF;--t2:#8B94B8;--t3:#4A5278;--r:12px;--trans:.25s cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(90px)}
+.g1{width:600px;height:600px;background:rgba(59,110,255,.12);top:-150px;left:-150px}
+.g2{width:500px;height:500px;background:rgba(0,212,255,.08);bottom:-150px;right:-150px}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(59,110,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(59,110,255,.03)1px,transparent 1px);background-size:40px 40px}
+.card{width:100%;max-width:440px;background:rgba(8,12,24,.92);backdrop-filter:blur(24px);border:1px solid var(--bor);border-radius:24px;padding:40px 38px;position:relative;z-index:1;box-shadow:0 32px 100px rgba(0,0,0,.5)}
+@media(max-width:480px){.card{padding:28px 22px;border-radius:18px;margin:0}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-bottom:28px;text-decoration:none;color:var(--text)}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:9px;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0}
+h2{font-size:26px;font-weight:800;margin-bottom:5px;letter-spacing:-.3px}
+.sub{color:var(--t2);font-size:13px;margin-bottom:22px}
+.tabs{display:flex;gap:4px;background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:3px;margin-bottom:22px}
+.tab{flex:1;padding:8px 4px;border-radius:8px;background:none;color:var(--t2);font-size:12px;font-weight:500;transition:var(--trans);border:1px solid transparent;cursor:pointer;font-family:inherit}
+.tab.act{background:rgba(59,110,255,.18);color:var(--text);border-color:rgba(59,110,255,.3);font-weight:600}
+/* Panels */
+.panel{display:none} .panel.show{display:block}
+/* Form */
+.fields{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--t2);font-weight:500;letter-spacing:.2px}
+.inp{width:100%;padding:12px 14px;background:var(--sur);border:1px solid var(--bor);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--trans)}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(59,110,255,.12)}
+.row{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-top:2px}
+.row label{display:flex;align-items:center;gap:6px;color:var(--t2);cursor:pointer}
+.row a{color:var(--acc);text-decoration:none}
+.msg{border-radius:8px;padding:10px 13px;font-size:13px;display:none;margin-top:4px}
+.err-msg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+.ok-msg{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:#86efac}
+.sbtn{width:100%;padding:13px;background:linear-gradient(135deg,var(--acc),#2848D8);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:var(--trans);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-family:inherit}
+.sbtn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(59,110,255,.4)}
+.sbtn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Divider */
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--t3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bor)}
+/* WeChat QR */
+.wx-box{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+.qr-frame{width:180px;height:180px;background:white;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.qr-placeholder{display:flex;flex-direction:column;align-items:center;gap:10px;color:#333}
+.qr-icon{font-size:48px}
+.qr-label{font-size:11px;color:#666;text-align:center;line-height:1.4}
+.qr-scan-line{position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#07C160,transparent);animation:scan 2.5s ease-in-out infinite}
+@keyframes scan{0%{top:10%}50%{top:85%}100%{top:10%}}
+.wx-tip{font-size:13px;color:var(--t2);text-align:center;line-height:1.6}
+.wx-tip span{color:var(--grn);font-weight:600}
+.wx-demo-btn{width:100%;padding:13px;background:linear-gradient(135deg,#07C160,#06AD56);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:var(--trans);display:flex;align-items:center;justify-content:center;gap:8px}
+.wx-demo-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(7,193,96,.35)}
+/* Bottom links */
+.bottom{text-align:center;font-size:13px;color:var(--t2);margin-top:18px}
+.bottom a{color:var(--acc);text-decoration:none}
+.links-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.link-btn{padding:11px 8px;background:var(--sur);border:1px solid var(--bor);border-radius:10px;color:var(--t2);font-size:12px;font-weight:500;text-align:center;display:block;text-decoration:none;transition:var(--trans);cursor:pointer}
+.link-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(59,110,255,.06)}
+/* Loading overlay */
+.loading-overlay{display:none;position:fixed;inset:0;z-index:999;background:rgba(4,6,13,.8);backdrop-filter:blur(4px);flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.loading-overlay.show{display:flex}
+.loading-logo{font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.loading-spin{width:40px;height:40px;border:3px solid rgba(59,110,255,.2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+.loading-text{font-size:13px;color:var(--t2)}
+</style>
+</head>
+<body>
+<div class="bg-fixed"><div class="glow g1"></div><div class="glow g2"></div><div class="grid-bg"></div></div>
+
+<!-- 跳转加载层 -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-logo">ACTBOO</div>
+  <div class="loading-spin"></div>
+  <div class="loading-text" id="loading-text">正在登录...</div>
+</div>
+
+<div class="card">
+  <a href="/" class="logo"><span class="logo-icon">A</span><span>ACTBOO</span></a>
+  <h2>欢迎回来</h2>
+  <p class="sub">登录到 ACTBOO 广告智能投放平台</p>
+
+  <!-- 登录方式 Tab -->
+  <div class="tabs">
+    <button class="tab act" onclick="switchTab('account',this)">账号登录</button>
+    <button class="tab"     onclick="switchTab('wechat',this)">微信登录</button>
+    <button class="tab"     onclick="switchTab('admin',this)">后台入口</button>
+  </div>
+
+  <!-- 账号登录 -->
+  <div class="panel show" id="panel-account">
+    <div style="display:flex;gap:6px;margin-bottom:16px">
+      <button class="tab act" id="type-opt" onclick="setUserType('optimizer',this)" style="font-size:11px;padding:6px 4px">个人优化师</button>
+      <button class="tab"     id="type-org" onclick="setUserType('org',this)"       style="font-size:11px;padding:6px 4px">优化师组织</button>
+      <button class="tab"     id="type-stf" onclick="setUserType('staff',this)"     style="font-size:11px;padding:6px 4px">运营人员</button>
+    </div>
+    <div class="fields">
+      <div class="field"><label>用户名</label><input class="inp" id="username" type="text" placeholder="请输入用户名" autocomplete="username"/></div>
+      <div class="field"><label>密码</label><input class="inp" id="password" type="password" placeholder="请输入密码" autocomplete="current-password"/></div>
+      <div class="row">
+        <label><input type="checkbox" id="remember"/><span>7天免登录</span></label>
+        <a href="#">忘记密码？</a>
+      </div>
+      <div class="msg err-msg" id="login-err"></div>
+      <button class="sbtn" id="login-btn" onclick="doLogin()">登 录</button>
+    </div>
+    <p class="bottom">还没有账号？<a href="/register">免费注册</a></p>
+  </div>
+
+  <!-- 微信登录 -->
+  <div class="panel" id="panel-wechat">
+    <div class="wx-box">
+      <div class="qr-frame">
+        <div class="qr-placeholder">
+          <div class="qr-icon">📱</div>
+          <div class="qr-label">微信扫一扫<br/>关注公众号登录</div>
+        </div>
+        <div class="qr-scan-line"></div>
+      </div>
+      <div class="wx-tip">打开微信扫描二维码<br/>关注 <span>ACTBOO官方号</span> 即可登录<br/><span style="font-size:11px;color:var(--t3);margin-top:4px;display:block">首次登录自动创建账号</span></div>
+      <div class="msg err-msg" id="wx-err"></div>
+      <button class="wx-demo-btn" onclick="wxDemoLogin()">
+        <span>🟢</span> 演示：模拟微信登录
+      </button>
+    </div>
+    <p class="bottom" style="margin-top:12px">也可以 <a href="#" onclick="switchTab('account',document.querySelector('.tabs .tab'))">账号密码登录</a></p>
+  </div>
+
+  <!-- 后台入口 -->
+  <div class="panel" id="panel-admin">
+    <div style="text-align:center;padding:12px 0 20px">
+      <div style="font-size:40px;margin-bottom:12px">🛡️</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:6px">运营管理后台</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.6">需要运营人员或管理员账号<br/>用于平台日常运营管理</div>
+    </div>
+    <div class="fields">
+      <div class="field"><label>管理员账号</label><input class="inp" id="admin-user" type="text" placeholder="superadmin" autocomplete="username"/></div>
+      <div class="field"><label>密码</label><input class="inp" id="admin-pass" type="password" placeholder="管理员密码" autocomplete="current-password"/></div>
+      <div class="msg err-msg" id="admin-err"></div>
+      <button class="sbtn" onclick="doAdminLogin()" style="background:linear-gradient(135deg,#7C3AED,#5B21B6)">进入后台</button>
+    </div>
+    <p class="bottom">默认账号：superadmin / Actboo@2026</p>
+  </div>
+
+  <!-- 底部快捷入口 -->
+  <div class="divider"><span>快速入口</span></div>
+  <div class="links-grid">
+    <a class="link-btn" href="/app">📊 SaaS投放系统</a>
+    <a class="link-btn" href="/admin">⚙️ OMS运营后台</a>
+    <a class="link-btn" href="/h5">📱 H5优化师俱乐部</a>
+    <a class="link-btn" href="/">🏠 官网首页</a>
+  </div>
+</div>
+
+<script>
+let userType = 'optimizer'
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tabs > .tab').forEach(b => b.classList.remove('act'))
+  el.classList.add('act')
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'))
+  document.getElementById('panel-' + name).classList.add('show')
+}
+
+function setUserType(t, el) {
+  userType = t
+  document.querySelectorAll('#panel-account .tab').forEach(b => b.classList.remove('act'))
+  el.classList.add('act')
+}
+
+function showLoading(text) {
+  document.getElementById('loading-text').textContent = text || '正在登录...'
+  document.getElementById('loading-overlay').classList.add('show')
+}
+
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('show')
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id)
+  el.textContent = msg
+  el.style.display = 'block'
+}
+
+function clearErr(id) {
+  document.getElementById(id).style.display = 'none'
+}
+
+async function doLogin() {
+  clearErr('login-err')
+  const username = document.getElementById('username').value.trim()
+  const password = document.getElementById('password').value
+  if (!username || !password) { showErr('login-err', '请填写用户名和密码'); return }
+
+  const btn = document.getElementById('login-btn')
+  btn.disabled = true
+  btn.innerHTML = '<span class="spin"></span> 登录中...'
+
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username, password, userType})
+    })
+    const data = await res.json()
+    if (data.code === 200) {
+      localStorage.setItem('token',    data.data.accessToken)
+      localStorage.setItem('userInfo', JSON.stringify(data.data))
+      const t = data.data.userType
+      const dest = (t === 9 || t === 2) ? '/admin' : '/app'
+      showLoading(t === 9 || t === 2 ? '进入运营后台...' : '进入SaaS系统...')
+      setTimeout(() => { window.location.href = dest }, 600)
+    } else {
+      showErr('login-err', data.msg || '用户名或密码错误')
+      btn.disabled = false
+      btn.innerHTML = '登 录'
+    }
+  } catch(e) {
+    showErr('login-err', '网络错误，请稍后重试')
+    btn.disabled = false
+    btn.innerHTML = '登 录'
+  }
+}
+
+async function doAdminLogin() {
+  clearErr('admin-err')
+  const username = document.getElementById('admin-user').value.trim() || 'superadmin'
+  const password = document.getElementById('admin-pass').value || 'Actboo@2026'
+  showLoading('验证管理员身份...')
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username, password, userType: 'admin'})
+    })
+    const data = await res.json()
+    if (data.code === 200) {
+      localStorage.setItem('token',    data.data.accessToken)
+      localStorage.setItem('userInfo', JSON.stringify(data.data))
+      showLoading('进入运营后台...')
+      setTimeout(() => { window.location.href = '/admin' }, 600)
+    } else {
+      hideLoading()
+      showErr('admin-err', data.msg || '账号或密码错误')
+    }
+  } catch(e) {
+    hideLoading()
+    showErr('admin-err', '网络错误，请稍后重试')
+  }
+}
+
+async function wxDemoLogin() {
+  const errEl = document.getElementById('wx-err')
+  errEl.style.display = 'none'
+  showLoading('正在通过微信授权...')
+  // 模拟微信OAuth：直接用演示账号登录
+  await new Promise(r => setTimeout(r, 1500))
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: 'demo_optimizer', password: '123456', userType: 'optimizer'})
+    })
+    const data = await res.json()
+    if (data.code === 200) {
+      localStorage.setItem('token',    data.data.accessToken)
+      localStorage.setItem('userInfo', JSON.stringify(data.data))
+      showLoading('微信登录成功，跳转中...')
+      setTimeout(() => { window.location.href = '/app' }, 800)
+    } else {
+      hideLoading()
+      errEl.textContent = data.msg || '登录失败'
+      errEl.style.display = 'block'
+    }
+  } catch(e) {
+    hideLoading()
+    errEl.textContent = '网络错误'
+    errEl.style.display = 'block'
+  }
+}
+
+// Enter 键提交
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return
+  const active = document.querySelector('.panel.show').id
+  if (active === 'panel-account') doLogin()
+  else if (active === 'panel-admin') doAdminLogin()
+})
+
+// 自动填充记忆用户名
+const saved = localStorage.getItem('savedUsername')
+if (saved) document.getElementById('username').value = saved
+</script>
+</body>
+</html>

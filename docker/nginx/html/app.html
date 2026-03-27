@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ACTBOO · 广告智能投放系统</title>
+<style>
+:root{--bg:#04060D;--bg1:#080C18;--bg2:#0D1225;--su:rgba(255,255,255,.04);--bd:rgba(255,255,255,.08);--ac:#3B6EFF;--ac2:#00D4FF;--gn:#22c55e;--rd:#ef4444;--am:#f59e0b;--gd:#F5C842;--tx:#F0F2FF;--tx2:#8B94B8;--tx3:#4A5278;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;display:flex}
+button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font-family:inherit}
+/* Sidebar */
+.sb{width:218px;background:var(--bg1);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:17px 15px;border-bottom:1px solid var(--bd)}
+.logo-ic{width:32px;height:32px;background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.sb-logo b{font-size:17px;font-weight:800}
+.sb-u{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#7c3aed);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.un{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ut{font-size:10px;color:var(--tx3)}
+.ns{padding:11px 14px 2px;font-size:9px;color:var(--tx3);letter-spacing:1.2px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 14px;margin:1px 6px;border-radius:var(--r);font-size:13px;color:var(--tx2);cursor:pointer;transition:all .15s;user-select:none}
+.ni:hover{background:var(--su);color:var(--tx)}
+.ni.on{background:rgba(59,110,255,.14);color:var(--tx);border:1px solid rgba(59,110,255,.2)}
+.ni em{font-size:15px;flex-shrink:0;width:20px;text-align:center;font-style:normal}
+.sb-bot{margin-top:auto;padding:10px 6px;border-top:1px solid var(--bd)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{height:52px;background:var(--bg1);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 22px;gap:10px;flex-shrink:0}
+.tb-t{font-size:15px;font-weight:700;flex:1}
+.btn-p{padding:8px 18px;background:linear-gradient(135deg,var(--ac),#2952D9);color:#fff;border-radius:8px;font-size:13px;font-weight:600;transition:opacity .2s}
+.btn-p:hover{opacity:.85}
+.btn-s{padding:7px 13px;background:var(--su);border:1px solid var(--bd);border-radius:8px;font-size:12px;color:var(--tx2);transition:all .2s}
+.btn-s:hover{border-color:var(--ac);color:var(--tx)}
+.c{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px}
+/* Stats */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.sc{background:var(--bg1);border:1px solid var(--bd);border-radius:13px;padding:18px;position:relative;overflow:hidden;transition:border-color .2s}
+.sc:hover{border-color:rgba(59,110,255,.3)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.c1::before{background:linear-gradient(90deg,var(--ac),var(--ac2))}.c2::before{background:linear-gradient(90deg,var(--gn),#10b981)}
+.c3::before{background:linear-gradient(90deg,var(--am),var(--gd))}.c4::before{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.sc-l{font-size:10px;color:var(--tx3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.sc-v{font-size:27px;font-weight:700;line-height:1;margin-bottom:5px}.sc-s{font-size:11px;color:var(--tx3)}
+/* Panel */
+.pn{background:var(--bg1);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.pt{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.pb{padding:18px}
+.pa{font-size:12px;color:var(--ac);cursor:pointer;padding:4px 10px;border:1px solid rgba(59,110,255,.2);border-radius:6px;transition:all .2s}
+.pa:hover{background:rgba(59,110,255,.1)}
+/* Chart */
+.cw{height:190px;background:var(--bg2);border-radius:10px;display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;overflow:hidden}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.bar{width:100%;border-radius:3px 3px 0 0;cursor:pointer;min-height:4px}.bar:hover{filter:brightness(1.3)}
+.bl{font-size:8px;color:var(--tx3);padding-bottom:3px;white-space:nowrap}
+.b-bl{background:linear-gradient(180deg,var(--ac),rgba(59,110,255,.2))}.b-gn{background:linear-gradient(180deg,var(--gn),rgba(34,197,94,.15))}
+/* Table */
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th{font-size:11px;color:var(--tx3);font-weight:500;text-align:left;padding:9px 13px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{font-size:12px;padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.035);color:var(--tx2);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(255,255,255,.02)}
+/* Tags */
+.tag{display:inline-block;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:500}
+.t-on{background:rgba(34,197,94,.1);color:var(--gn);border:1px solid rgba(34,197,94,.2)}
+.t-off{background:rgba(239,68,68,.08);color:var(--rd);border:1px solid rgba(239,68,68,.15)}
+.t-pen{background:rgba(245,158,11,.09);color:var(--am);border:1px solid rgba(245,158,11,.2)}
+.t-dr{background:rgba(139,148,184,.09);color:var(--tx2);border:1px solid var(--bd)}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+/* Material */
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+.mc{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.mc:hover{border-color:rgba(59,110,255,.4);transform:translateY(-2px)}.mc.sel{border-color:var(--ac);box-shadow:0 0 0 2px rgba(59,110,255,.3)}
+.mt{height:105px;background:linear-gradient(135deg,rgba(59,110,255,.18),rgba(0,212,255,.12));display:grid;place-items:center;font-size:28px;position:relative}
+.mtb{position:absolute;top:5px;right:5px;padding:2px 6px;background:rgba(0,0,0,.5);border-radius:100px;font-size:9px;color:#fff}
+.mi{padding:7px 9px}.mn{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+.mm{font-size:10px;color:var(--tx3);margin-top:2px}
+.mtags{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.mtag{padding:1px 6px;background:rgba(59,110,255,.1);border-radius:100px;font-size:9px;color:var(--ac)}
+.msel{position:absolute;top:5px;left:5px;width:17px;height:17px;background:var(--ac);border-radius:4px;display:none;place-items:center;font-size:11px;color:#fff}
+.mc.sel .msel{display:grid}.mc:hover .msel{display:grid;background:rgba(59,110,255,.6)}
+/* Filter */
+.fb{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--bd)}
+.fi{padding:7px 11px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-size:12px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--ac)}
+.fib{padding:7px 14px;background:rgba(59,110,255,.13);border:1px solid rgba(59,110,255,.28);border-radius:8px;color:var(--ac);font-size:12px}
+.fib:hover{background:rgba(59,110,255,.22)}
+.fic{padding:7px 12px;background:var(--su);border:1px solid var(--bd);border-radius:8px;color:var(--tx2);font-size:12px}
+.fc-{margin-left:auto;font-size:11px;color:var(--tx3)}
+.pg{display:flex;align-items:center;gap:7px;justify-content:center;padding:14px}
+.pgb{padding:5px 11px;background:var(--su);border:1px solid var(--bd);border-radius:6px;color:var(--tx2);font-size:11px;transition:all .2s}
+.pgb:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}.pgb:disabled{opacity:.35;cursor:not-allowed}
+.pgi{font-size:11px;color:var(--tx3)}
+/* Member cards */
+.mg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px}
+.mcard{background:var(--bg2);border:1px solid var(--bd);border-radius:13px;padding:15px;transition:all .2s}
+.mcard:hover{border-color:rgba(59,110,255,.3);transform:translateY(-2px)}
+.mct{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.mca{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#7c3aed);display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0}
+.mcn{font-size:13px;font-weight:700}.mcu{font-size:10px;color:var(--tx3)}
+.mcs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.msi{text-align:center;padding:7px;background:var(--bg1);border-radius:7px}
+.msv{font-size:14px;font-weight:700;color:var(--ac2)}.msl{font-size:9px;color:var(--tx3);margin-top:2px}
+.mca2{display:flex;gap:5px;margin-top:10px}
+/* Acc card */
+.acc{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:11px;transition:all .2s}
+.acc:hover{border-color:rgba(59,110,255,.3)}
+.acc-p{width:35px;height:35px;background:rgba(59,110,255,.13);border-radius:8px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.acc-i{flex:1;min-width:0}
+.acc-n{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-id{font-size:11px;color:var(--ac2);font-family:monospace;margin-top:2px}
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:200;display:none;place-items:center;padding:18px}
+.ov.show{display:grid}
+.modal{background:var(--bg1);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:510px;max-height:90vh;overflow-y:auto;box-shadow:0 28px 70px rgba(0,0,0,.5)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--bd)}
+.mh h3{font-size:15px;font-weight:700}
+.mx{width:26px;height:26px;background:var(--su);border:1px solid var(--bd);border-radius:7px;color:var(--tx2);font-size:13px;display:grid;place-items:center}
+.mx:hover{color:var(--tx)}
+.mb{padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.mf{padding:13px 22px;border-top:1px solid var(--bd);display:flex;gap:9px;justify-content:flex-end}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fl{display:flex;flex-direction:column;gap:5px}
+.fl label{font-size:11px;color:var(--tx2);font-weight:500}
+.fl input,.fl select,.fl textarea{width:100%;padding:9px 11px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-size:13px;outline:none;transition:border-color .2s}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--ac)}
+.fl textarea{resize:vertical;min-height:75px}.fl .ht{font-size:10px;color:var(--tx3)}
+.btn-ok{padding:8px 20px;background:linear-gradient(135deg,var(--ac),#2952D9);color:#fff;border-radius:8px;font-size:13px;font-weight:600}
+.btn-ok:hover{opacity:.85}
+.btn-cl{padding:8px 15px;background:var(--su);border:1px solid var(--bd);border-radius:8px;color:var(--tx2);font-size:13px}
+.btn-cl:hover{color:var(--tx)}
+.btn-dn{padding:8px 15px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:8px;color:var(--rd);font-size:13px}
+.btn-sm{padding:4px 10px;border-radius:6px;font-size:11px}
+.btn-gh{background:none;border:1px solid var(--bd);color:var(--tx2);border-radius:6px;padding:4px 10px;font-size:11px;transition:all .2s}
+.btn-gh:hover{border-color:var(--ac);color:var(--ac)}
+/* Tag input */
+.tiw{display:flex;flex-wrap:wrap;gap:5px;padding:7px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;min-height:38px;cursor:text}
+.tiw:focus-within{border-color:var(--ac)}
+.titag{display:flex;align-items:center;gap:3px;padding:2px 7px;background:rgba(59,110,255,.13);border:1px solid rgba(59,110,255,.28);border-radius:100px;font-size:11px;color:var(--ac)}
+.titag button{background:none;color:var(--ac);font-size:13px;line-height:1;padding:0}
+.tiin{border:none;background:none;color:var(--tx);font-size:12px;outline:none;min-width:70px;flex:1}
+/* Empty */
+.ep{text-align:center;padding:44px 18px;color:var(--tx3)}
+.epi{font-size:40px;margin-bottom:10px}.ept{font-size:14px;font-weight:600;color:var(--tx2);margin-bottom:5px}
+/* Toast */
+#tw{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:999;pointer-events:none}
+.toast{padding:10px 16px;border-radius:9px;font-size:12px;border:1px solid;animation:ti .3s ease;box-shadow:0 6px 24px rgba(0,0,0,.4);pointer-events:all}
+.tok{background:rgba(8,12,24,.95);border-color:rgba(34,197,94,.3);color:var(--gn)}
+.terr{background:rgba(8,12,24,.95);border-color:rgba(239,68,68,.3);color:var(--rd)}
+.tinf{background:rgba(8,12,24,.95);border-color:rgba(59,110,255,.3);color:var(--ac2)}
+@keyframes ti{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sb">
+  <div class="sb-logo"><span class="logo-ic">A</span><b>ACTBOO</b></div>
+  <div class="sb-u">
+    <div class="av" id="av">?</div>
+    <div style="min-width:0"><div class="un" id="uname">-</div><div class="ut" id="utype">-</div></div>
+  </div>
+  <div class="ns">主菜单</div>
+  <div class="ni on" onclick="go('dash',this)"><em>📊</em><span>数据概览</span></div>
+  <div class="ni" onclick="go('acc',this)"><em>🔗</em><span>广告账号</span></div>
+  <div class="ni" onclick="go('mat',this)"><em>🎨</em><span>素材管理</span></div>
+  <div class="ni" onclick="go('camp',this)"><em>🚀</em><span>广告投放</span></div>
+  <div class="ni" id="ni-org" style="display:none" onclick="go('org',this)"><em>👥</em><span>团队管理</span></div>
+  <div class="ns">账号</div>
+  <div class="ni" onclick="go('prof',this)"><em>👤</em><span>用户中心</span></div>
+  <div class="sb-bot">
+    <div class="ni" onclick="logout()" style="color:var(--rd)"><em>🚪</em><span>退出登录</span></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-t" id="tbt">数据概览</div>
+    <div id="tba" style="display:flex;gap:8px"></div>
+  </div>
+  <div class="c" id="main"></div>
+</div>
+
+<div class="ov" id="ov" onclick="if(event.target===this)cm()">
+  <div class="modal">
+    <div class="mh"><h3 id="mt">-</h3><button class="mx" onclick="cm()">✕</button></div>
+    <div class="mb" id="mb"></div>
+    <div class="mf" id="mf"><button class="btn-cl" onclick="cm()">取消</button><button class="btn-ok" id="mok">确认</button></div>
+  </div>
+</div>
+<div id="tw"></div>
+
+<script>
+const _token = () => localStorage.getItem('token')
+const _user  = () => { try{return JSON.parse(localStorage.getItem('userInfo')||'{}')}catch{return{}} }
+if (!_token()) location.href='/login'
+
+let UI = { adAccounts:[], matTags:[], selMats:new Set() }
+let campPage=1, matPage=1, matKw='', matType='', matTag=''
+
+// ─── core utils ───────────────────────────────────────────────
+const $ = id => document.getElementById(id)
+const fM = v => '¥'+(+v||0).toLocaleString('zh',{minimumFractionDigits:2,maximumFractionDigits:2})
+const fN = v => (+v||0).toLocaleString()
+const fD = s => (s||'').slice(0,10)
+
+const toast = (msg, t='inf') => {
+  const el = document.createElement('div')
+  el.className = 'toast t'+t; el.textContent = msg
+  $('tw').appendChild(el); setTimeout(()=>el.remove(), 3200)
+}
+
+async function api(path, opt={}) {
+  try {
+    const r = await fetch('/api'+path, {
+      headers:{'Authorization':'Bearer '+_token(),'Content-Type':'application/json',...(opt.headers||{})},
+      ...opt
+    })
+    return await r.json()
+  } catch(e) { toast('网络错误','err'); return {code:500,msg:'网络错误',data:null} }
+}
+
+const loading = () => $('main').innerHTML = '<div class="ep"><div class="epi">⏳</div><div class="ept">加载中…</div></div>'
+const ep = (i,t,s='') => `<div class="ep"><div class="epi">${i}</div><div class="ept">${t}</div>${s?`<div style="font-size:12px;margin-top:4px;color:var(--tx3)">${s}</div>`:''}</div>`
+
+function om(title, body, okTxt, onOk, cancelTxt, onCancel) {
+  $('mt').textContent = title
+  $('mb').innerHTML = body
+  $('mf').style.display = ''
+  $('mok').textContent = okTxt || '确认'
+  $('mok').onclick = onOk
+  // Handle cancel button
+  let cancelBtn = $('mcancel')
+  if (!cancelBtn) {
+    cancelBtn = document.createElement('button')
+    cancelBtn.id = 'mcancel'
+    cancelBtn.className = 'btn-s'
+    cancelBtn.style.cssText = 'margin-right:auto'
+    $('mf').prepend(cancelBtn)
+  }
+  if (cancelTxt) {
+    cancelBtn.textContent = cancelTxt
+    cancelBtn.style.display = ''
+    cancelBtn.onclick = onCancel || cm
+  } else {
+    cancelBtn.style.display = 'none'
+  }
+  $('ov').classList.add('show')
+}
+const cm = () => $('ov').classList.remove('show')
+const openModal = om
+const closeModal = cm
+
+// ─── init ────────────────────────────────────────────────────
+async function init() {
+  const d = await api('/user/profile')
+  if (d.code!==200) { location.href='/login'; return }
+  const u = d.data
+  localStorage.setItem('userInfo', JSON.stringify(u))
+  const nick = u.nickname||u.username||'用户'
+  $('av').textContent = nick[0].toUpperCase()
+  $('uname').textContent = nick
+  $('utype').textContent = {0:'个人优化师',1:'优化师组织',9:'超级管理员'}[u.user_type]||'用户'
+  if (u.user_type===1) $('ni-org').style.display=''
+  const [ar,tr] = await Promise.all([api('/ad/accounts'),api('/material/tags')])
+  UI.adAccounts = ar.data||[]
+  UI.matTags    = tr.data||[]
+  go('dash', document.querySelector('.ni'))
+}
+
+function go(p, el) {
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'))
+  el?.classList.add('on')
+  const titles={dash:'数据概览',acc:'广告账号管理',mat:'素材管理',camp:'广告投放管理',org:'团队成员管理',prof:'用户中心'}
+  $('tbt').textContent = titles[p]||p
+  $('tba').innerHTML = ''
+  ;({dash:pageDash,acc:pageAcc,mat:pageMat,camp:pageCamp,org:pageOrg,prof:pageProf})[p]?.()
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+async function pageDash() {
+  loading()
+  const u = _user()
+  const isOrg = u.user_type===1
+  const [sr, or_] = await Promise.all([api('/stats/overview'), isOrg ? api('/org/stats') : Promise.resolve({data:{}})])
+  const s=sr.data||{}, os=or_.data||{}, tr=s.trend||[]
+  const mxS=Math.max(...tr.map(t=>t.spend),1), mxC=Math.max(...tr.map(t=>t.clicks),1)
+
+  $('main').innerHTML = `
+    <div class="sg">
+      <div class="sc c1"><div class="sc-l">广告账号</div><div class="sc-v" style="color:var(--ac)">${isOrg?os.accountCount||0:UI.adAccounts.length}</div><div class="sc-s">已绑定</div></div>
+      <div class="sc c2"><div class="sc-l">本周消耗</div><div class="sc-v" style="color:var(--gn)">${fM(s.totalSpend||0)}</div><div class="sc-s">近7天</div></div>
+      <div class="sc c3"><div class="sc-l">总点击量</div><div class="sc-v" style="color:var(--am)">${fN(s.totalClicks||0)}</div><div class="sc-s">近7天</div></div>
+      <div class="sc c4"><div class="sc-l">${isOrg?'团队成员':'活跃优化师'}</div><div class="sc-v" style="color:#a78bfa">${isOrg?os.memberCount||0:s.optimizerCount||0}</div><div class="sc-s">${isOrg?'绑定人数':'平台总数'}</div></div>
+    </div>
+    <div class="g2">
+      <div class="pn"><div class="ph"><span class="pt">📈 消耗趋势（近7天）</span></div><div class="pb"><div class="cw" id="cs"></div></div></div>
+      <div class="pn"><div class="ph"><span class="pt">🖱️ 点击趋势（近7天）</span></div><div class="pb"><div class="cw" id="cc"></div></div></div>
+    </div>
+    <div class="pn">
+      <div class="ph"><span class="pt">🚀 最近广告活动</span><span class="pa" onclick="go('camp',document.querySelectorAll('.ni')[3])">查看全部 →</span></div>
+      <div class="tw" id="rc"><div style="padding:16px;text-align:center;color:var(--tx3)">⏳ 加载中…</div></div>
+    </div>
+    ${u.walletBalance!=null?`<div class="pn"><div class="ph"><span class="pt">💼 我的账户</span></div><div class="pb"><div class="g3">
+      <div class="sc" style="margin:0"><div class="sc-l">钱包余额</div><div class="sc-v" style="color:var(--gn)">${fM(u.walletBalance||0)}</div></div>
+      <div class="sc" style="margin:0"><div class="sc-l">历史收入</div><div class="sc-v">${fM(u.totalIncome||0)}</div></div>
+      <div class="sc" style="margin:0"><div class="sc-l">会员等级</div><div class="sc-v" style="color:var(--gd)">Lv.${u.level||1}</div></div>
+    </div></div></div>`:''}
+  `
+  const drawBar = (id,data,key,cls) => {
+    const el=$(id); if(!el) return
+    const mx = Math.max(...data.map(t=>t[key]),1)
+    el.innerHTML = data.map(t=>`<div class="bw"><div class="bar ${cls}" style="height:${Math.round(t[key]/mx*155)+4}px" title="${fN(t[key])}"></div><div class="bl">${t.date}</div></div>`).join('')
+  }
+  drawBar('cs',tr,'spend','b-bl'); drawBar('cc',tr,'clicks','b-gn')
+
+  const cr = await api('/campaign/list?pageSize=5')
+  const camps = cr.data?.list||[]
+  const sM={0:'草稿',1:'投放中',2:'已暂停',3:'已完成'}, sC={0:'t-dr',1:'t-on',2:'t-pen',3:'t-dr'}
+  $('rc').innerHTML = camps.length ? `<table>
+    <thead><tr><th>广告名称</th><th>账号</th><th>消耗</th><th>点击率</th><th>安装率</th><th>状态</th></tr></thead>
+    <tbody>${camps.map(c=>`<tr>
+      <td style="font-weight:600;color:var(--tx)">${c.name}</td>
+      <td style="font-size:11px;color:var(--tx3)">${c.account_name||'-'}</td>
+      <td style="color:var(--gn);font-weight:600">${fM(c.spend)}</td>
+      <td>${((c.ctr||0)*100).toFixed(2)}%</td>
+      <td>${((c.install_rate||0)*100).toFixed(2)}%</td>
+      <td><span class="tag ${sC[c.status]||'t-dr'}">${sM[c.status]||'-'}</span></td>
+    </tr>`).join('')}</tbody></table>` : ep('🚀','暂无广告活动','去广告投放页面新建')
+}
+
+// ─── AD ACCOUNTS ──────────────────────────────────────────────
+async function pageAcc() {
+  $('tba').innerHTML = '<button class="btn-p" onclick="openAddAcc()">+ 绑定账号</button>'
+  loading()
+  const d = await api('/ad/accounts')
+  const list = d.data||[]
+  UI.adAccounts = list
+
+  $('main').innerHTML = `
+    <div class="pn">
+      <div class="ph"><span class="pt">🔗 广告账号（${list.length}个）</span><span class="pa" onclick="openAddAcc()">+ 绑定新账号</span></div>
+      ${list.length ? `<div style="padding:15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:11px">
+        ${list.map(a=>`<div class="acc">
+          <div class="acc-p">${{facebook:'📘',google:'🔍',tiktok:'🎵'}[a.platform]||'📡'}</div>
+          <div class="acc-i">
+            <div class="acc-n">${a.account_name||'未命名账号'}</div>
+            <div class="acc-id">${a.account_id}</div>
+            <div style="margin-top:4px"><span class="tag ${a.status===1?'t-on':'t-off'}">${a.status===1?'可用':'停用'}</span></div>
+          </div>
+          <button class="btn-gh btn-sm" onclick="togAcc(${a.id},${a.status===1?0:1})">${a.status===1?'禁用':'启用'}</button>
+        </div>`).join('')}
+      </div>` : `<div class="pb">${ep('🔗','还没有广告账号','绑定Facebook等平台账号后可开始投放')}</div>`}
+    </div>
+    <div class="pn">
+      <div class="ph"><span class="pt">📡 支持的广告平台</span></div>
+      <div class="pb">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${[['📘','Facebook Ads','支持多账号批量投放'],['🔍','Google Ads','即将支持'],['🎵','TikTok Ads','即将支持'],['🐦','Twitter Ads','即将支持']].map(([i,n,s])=>`
+          <div style="padding:12px 15px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;display:flex;align-items:center;gap:10px;min-width:155px">
+            <span style="font-size:21px">${i}</span>
+            <div><div style="font-size:13px;font-weight:600">${n}</div><div style="font-size:10px;color:var(--tx3)">${s}</div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `
+}
+
+async function togAcc(id,status) {
+  const d = await api(`/ad/accounts/${id}/status?status=${status}`,{method:'PUT'})
+  if(d.code===200){toast(status?'账号已启用':'账号已禁用','ok');pageAcc()}else toast(d.msg,'err')
+}
+
+function openAddAcc() {
+  om('绑定广告账号',`
+    <div class="fl"><label>广告平台</label><select id="ap"><option value="facebook">📘 Facebook Ads</option><option value="google">🔍 Google Ads</option><option value="tiktok">🎵 TikTok Ads</option></select></div>
+    <div class="fl"><label>账号 ID *</label><input id="ai" placeholder="例: act_123456789"/><div class="ht">在广告管理后台中找到账号ID</div></div>
+    <div class="fl"><label>账号名称</label><input id="an" placeholder="便于识别的备注名"/></div>
+    <div class="fl"><label>Access Token（可选）</label><input id="at" placeholder="用于自动同步数据"/></div>
+  `,'绑定', async()=>{
+    const aid=$('ai').value.trim()
+    if(!aid){toast('请填写账号ID','err');return}
+    const d=await api('/ad/accounts',{method:'POST',body:JSON.stringify({platform:$('ap').value,accountId:aid,accountName:$('an').value,accessToken:$('at').value})})
+    if(d.code===200){toast('绑定成功','ok');cm();const r=await api('/ad/accounts');UI.adAccounts=r.data||[];pageAcc()}else toast(d.msg,'err')
+  })
+}
+
+// ─── MATERIALS ───────────────────────────────────────────────
+async function pageMat() {
+  $('tba').innerHTML = `<button class="btn-s" id="sel-info" style="display:none">已选0个</button><button class="btn-p" onclick="openAddMat()">+ 上传素材</button>`
+  loading(); await loadMat()
+}
+
+async function loadMat() {
+  const p = new URLSearchParams({keyword:matKw,type:matType,tag:matTag,pageNum:matPage,pageSize:24})
+  const d = await api('/material/list?'+p)
+  const {list=[],total=0,pageNum=1,pageSize=24}=d.data||{}
+  const pages = Math.ceil(total/pageSize)||1
+
+  $('main').innerHTML = `<div class="pn">
+    <div class="fb">
+      <input class="fi" id="mk" placeholder="🔍 搜索素材名称…" value="${matKw}" style="min-width:150px"/>
+      <select class="fi" id="mtyp" onchange="matType=this.value;matPage=1;loadMat()">
+        <option value="">全部类型</option>
+        <option value="0" ${matType==='0'?'selected':''}>🖼️ 图片</option>
+        <option value="1" ${matType==='1'?'selected':''}>🎬 视频</option>
+      </select>
+      <select class="fi" id="mtag" onchange="matTag=this.value;matPage=1;loadMat()">
+        <option value="">全部标签</option>
+        ${UI.matTags.map(t=>`<option value="${t}" ${matTag===t?'selected':''}>${t}</option>`).join('')}
+      </select>
+      <button class="fib" onclick="matKw=document.getElementById('mk').value;matPage=1;loadMat()">筛选</button>
+      <button class="fic" onclick="matKw='';matType='';matTag='';matPage=1;document.getElementById('mk').value='';loadMat()">清除</button>
+      <span class="fc-">共 ${total} 个</span>
+    </div>
+    ${list.length ? `
+    <div style="padding:15px">
+      <div class="mg">${list.map(m=>`
+        <div class="mc ${UI.selMats.has(m.id)?'sel':''}" onclick="togSel(${m.id},this)">
+          <div class="msel">✓</div>
+          <div class="mt">${m.type===1?'🎬':'🖼️'}<span class="mtb">${m.type===1?'视频':'图片'}</span></div>
+          <div class="mi">
+            <div class="mn" title="${m.name}">${m.name}</div>
+            <div class="mm">${fD(m.created_at)}</div>
+            ${(m.tags||[]).length?`<div class="mtags">${m.tags.slice(0,3).map(t=>`<span class="mtag">${t}</span>`).join('')}</div>`:''}
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="pg">
+        <button class="pgb" onclick="matPage--;loadMat()" ${matPage<=1?'disabled':''}>‹ 上一页</button>
+        <span class="pgi">第 ${pageNum}/${pages} 页</span>
+        <button class="pgb" onclick="matPage++;loadMat()" ${pageNum>=pages?'disabled':''}>下一页 ›</button>
+      </div>
+    </div>` : `<div style="padding:18px">${ep('🎨','素材库为空','点击「上传素材」添加第一个')}</div>`}
+  </div>`
+  updSel()
+}
+
+function togSel(id,el) {
+  if(UI.selMats.has(id)){UI.selMats.delete(id);el.classList.remove('sel')}else{UI.selMats.add(id);el.classList.add('sel')}
+  updSel()
+}
+function updSel(){
+  const btn=$('sel-info'); if(!btn) return
+  btn.style.display=UI.selMats.size?'':'none'
+  btn.textContent=`已选 ${UI.selMats.size} 个`
+}
+
+function openAddMat() {
+  om('上传素材',`
+    <div class="fl"><label>素材名称 *</label><input id="mn" placeholder="例: 春节促销Banner-FB"/></div>
+    <div class="fr">
+      <div class="fl"><label>素材类型</label><select id="mt_"><option value="0">🖼️ 图片</option><option value="1">🎬 视频</option></select></div>
+      <div class="fl"><label>文件 URL</label><input id="mu" placeholder="https://…（选填）"/></div>
+    </div>
+    <div class="fl"><label>标签</label>
+      <div class="tiw" id="tiw" onclick="this.querySelector('input').focus()">
+        <input class="tiin" id="tiin" placeholder="输入后按 Enter 添加" onkeydown="tagKey(event)"/>
+      </div>
+      <div class="ht">已有标签：${UI.matTags.slice(0,8).map(t=>`<span onclick="addTag('${t}')" style="cursor:pointer;color:var(--ac);margin-right:4px">#${t}</span>`).join('')}</div>
+    </div>
+    <div style="border:2px dashed var(--bd);border-radius:9px;padding:20px;text-align:center;color:var(--tx3)"><div style="font-size:26px;margin-bottom:7px">📁</div><div style="font-size:12px">文件上传功能开发中，可先填写URL</div></div>
+  `,'上传', async()=>{
+    const name=$('mn').value.trim(); if(!name){toast('请填写素材名称','err');return}
+    const tags=[...$('tiw').querySelectorAll('.titag')].map(t=>t.dataset.v)
+    const d=await api('/material/add',{method:'POST',body:JSON.stringify({name,type:+$('mt_').value,url:$('mu').value,tags})})
+    if(d.code===200){toast('上传成功','ok');cm();const r=await api('/material/tags');UI.matTags=r.data||[];loadMat()}else toast(d.msg,'err')
+  })
+}
+
+function tagKey(e){if(e.key!=='Enter'&&e.key!==',')return;e.preventDefault();const v=e.target.value.trim();if(!v)return;addTag(v);e.target.value=''}
+function addTag(v){const w=$('tiw');if(!w)return;const s=document.createElement('span');s.className='titag';s.dataset.v=v;s.innerHTML=`${v}<button onclick="this.parentElement.remove()">×</button>`;w.insertBefore(s,w.querySelector('input'))}
+
+// ─── CAMPAIGNS ────────────────────────────────────────────────
+async function pageCamp() {
+  $('tba').innerHTML = '<button class="btn-p" onclick="openAddCamp()">+ 发布广告</button>'
+  loading(); await loadCamp()
+}
+
+async function loadCamp() {
+  const d = await api(`/campaign/list?pageNum=${campPage}&pageSize=20`)
+  const {list=[],total=0,pageNum=1,pageSize=20}=d.data||{}
+  const pages=Math.ceil(total/pageSize)||1
+  const sM={0:'草稿',1:'投放中',2:'已暂停',3:'已完成'},sC={0:'t-dr',1:'t-on',2:'t-pen',3:'t-dr'}
+
+  $('main').innerHTML = `<div class="pn">
+    <div class="ph"><span class="pt">🚀 广告活动（共 ${total} 个）</span></div>
+    ${list.length ? `<div class="tw">
+      <table>
+        <thead><tr><th>广告名称</th><th>账号</th><th>出价</th><th>消耗</th><th>点击率</th><th>安装率</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${list.map(c=>`<tr>
+          <td style="font-weight:600;color:var(--tx)">${c.name}</td>
+          <td style="font-size:11px;color:var(--tx3)">${c.account_name||'-'}</td>
+          <td style="font-size:11px">${c.bid_type||'CPC'} ${fM(c.bid_amount||0)}</td>
+          <td style="color:var(--gn);font-weight:600">${fM(c.spend)}</td>
+          <td>${((c.ctr||0)*100).toFixed(2)}%</td>
+          <td>${((c.install_rate||0)*100).toFixed(2)}%</td>
+          <td><span class="tag ${sC[c.status]||'t-dr'}">${sM[c.status]||'-'}</span></td>
+          <td><div style="display:flex;gap:4px">
+            ${c.status===1
+              ?`<button class="btn-gh btn-sm" onclick="setCamp(${c.id},2)">暂停</button>`
+              :`<button class="btn-gh btn-sm" onclick="setCamp(${c.id},1)">启动</button>`}
+            <button class="btn-gh btn-sm" style="color:var(--rd)" onclick="delCamp(${c.id})">删除</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div class="pg">
+        <button class="pgb" onclick="campPage--;loadCamp()" ${campPage<=1?'disabled':''}>‹ 上一页</button>
+        <span class="pgi">第 ${pageNum}/${pages} 页，共 ${total} 条</span>
+        <button class="pgb" onclick="campPage++;loadCamp()" ${pageNum>=pages?'disabled':''}>下一页 ›</button>
+      </div>
+    </div>` : `<div class="pb">${ep('🚀','暂无广告活动','点击「发布广告」创建')}</div>`}
+  </div>`
+}
+
+async function setCamp(id,status) {
+  const d=await api(`/campaign/${id}/status?status=${status}`,{method:'PUT'})
+  if(d.code===200){toast(status===1?'广告已启动':'广告已暂停','ok');loadCamp()}else toast(d.msg,'err')
+}
+async function delCamp(id){
+  if(!confirm('确认删除该广告？'))return
+  const d=await api(`/campaign/${id}`,{method:'DELETE'})
+  if(d.code===200){toast('已删除','ok');loadCamp()}else toast(d.msg,'err')
+}
+
+function openAddCamp() {
+  // 批量投放向导 - 4步流程
+  let wizard = { step: 1, name: '', bidType: 'CPC', bidAmount: 5, budget: 500, accountIds: [], schedule: 'now', startDate: '', endDate: '', audience: 'all', region: 'global', objective: 'install', mats: [...UI.selMats] }
+  const accs = UI.adAccounts.filter(a => a.status === 1)
+
+  function renderWizard() {
+    const steps = ['基本信息','账号选择','投放设置','确认发布']
+    const stepBar = steps.map((s,i) => `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+        <div style="width:28px;height:28px;border-radius:50%;background:${wizard.step>i?'var(--accent)':wizard.step===i+1?'var(--accent)':'var(--bg2)'};color:${wizard.step>=i+1?'#fff':'var(--tx3)'};display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid ${wizard.step>=i+1?'var(--accent)':'var(--bd)'}">
+          ${wizard.step>i+1?'✓':i+1}
+        </div>
+        <div style="font-size:10px;color:${wizard.step===i+1?'var(--text)':'var(--tx3)'};white-space:nowrap">${s}</div>
+      </div>
+      ${i<3?`<div style="flex:1;height:1px;background:${wizard.step>i+1?'var(--accent)':'var(--bd)'};margin-top:14px"></div>`:''}`
+    ).join('')
+
+    let content = ''
+    if (wizard.step === 1) {
+      content = `
+        <div class="fl"><label>广告名称 *</label>
+          <input id="wz-name" value="${wizard.name}" placeholder="例：春节大促-FB-2026"/>
+          <div style="font-size:11px;color:var(--tx3);margin-top:3px">建议包含平台、活动、日期，方便后续追踪</div>
+        </div>
+        <div class="fl"><label>推广目标</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+            ${[['install','📲 APP安装'],['click','🖱️ 点击'],['view','👁️ 曝光'],['lead','📋 表单'],['purchase','🛒 购买'],['register','📝 注册']].map(([v,l])=>`
+            <label style="padding:9px 6px;background:${wizard.objective===v?'rgba(59,110,255,.15)':'var(--bg2)'};border:1px solid ${wizard.objective===v?'var(--accent)':'var(--bd)'};border-radius:8px;text-align:center;cursor:pointer;font-size:12px;transition:.2s">
+              <input type="radio" name="wz-obj" value="${v}" ${wizard.objective===v?'checked':''} style="display:none" onchange="wizard.objective='${v}';renderWizard()"/>
+              ${l}
+            </label>`).join('')}
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fl"><label>出价类型</label>
+            <select id="wz-bidtype">
+              ${['CPC','CPM','CPA','oCPM','CPI'].map(t=>`<option ${wizard.bidType===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="fl"><label>出价金额（¥）</label><input id="wz-bid" type="number" value="${wizard.bidAmount}" min="0.01" step="0.01"/></div>
+        </div>
+        <div class="fl"><label>日预算（¥）</label>
+          <input id="wz-budget" type="number" value="${wizard.budget}" min="1"/>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            ${[100,300,500,1000,3000,5000].map(v=>`<span onclick="document.getElementById('wz-budget').value=${v};wizard.budget=${v}" style="padding:3px 10px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;font-size:11px;cursor:pointer;color:var(--tx2)">¥${v}</span>`).join('')}
+          </div>
+        </div>
+        ${wizard.mats.length?`<div style="padding:10px;background:rgba(59,110,255,.07);border:1px solid rgba(59,110,255,.2);border-radius:8px;font-size:12px;color:var(--accent)">📎 已选 ${wizard.mats.length} 个素材</div>`:''}
+      `
+    } else if (wizard.step === 2) {
+      content = `
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--tx2)">选择投放账号（支持多选，每个账号独立创建广告）</div>
+        ${accs.length ? `
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button onclick="document.querySelectorAll('[name=wz-acc]').forEach(c=>c.checked=true)" style="padding:4px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--tx2);cursor:pointer">全选</button>
+          <button onclick="document.querySelectorAll('[name=wz-acc]').forEach(c=>c.checked=false)" style="padding:4px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--tx2);cursor:pointer">取消全选</button>
+          <span style="font-size:12px;color:var(--tx3);padding:4px 0">共 ${accs.length} 个可用账号</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto">
+          ${accs.map(a => `
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid ${wizard.accountIds.includes(a.id)?'var(--accent)':'var(--bd)'};border-radius:9px;cursor:pointer;transition:.2s">
+            <input type="checkbox" name="wz-acc" value="${a.id}" ${wizard.accountIds.includes(a.id)?'checked':''} style="width:16px;height:16px;accent-color:var(--accent)"/>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">${a.account_name||a.account_id}</div>
+              <div style="font-size:11px;color:var(--tx3)">${a.platform} · ${a.account_id}</div>
+            </div>
+            <span class="tag t-on" style="font-size:10px">可用</span>
+          </label>`).join('')}
+        </div>` : `<div style="padding:24px;text-align:center;color:var(--tx3)">暂无可用广告账号<br/><a href="#" onclick="nav('accounts');cm()" style="color:var(--accent);font-size:13px">去绑定账号 →</a></div>`}
+      `
+    } else if (wizard.step === 3) {
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1)
+      const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate()+7)
+      const fmt = d => d.toISOString().slice(0,10)
+      content = `
+        <div class="fl"><label>投放地区</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+            ${[['global','🌍 全球'],['cn','🇨🇳 中国'],['us','🇺🇸 美国'],['sea','🌏 东南亚'],['eu','🇪🇺 欧洲'],['custom','✏️ 自定义']].map(([v,l])=>`
+            <label style="padding:8px 5px;background:${wizard.region===v?'rgba(59,110,255,.15)':'var(--bg2)'};border:1px solid ${wizard.region===v?'var(--accent)':'var(--bd)'};border-radius:8px;text-align:center;cursor:pointer;font-size:11px">
+              <input type="radio" name="wz-region" value="${v}" ${wizard.region===v?'checked':''} style="display:none" onchange="wizard.region='${v}';document.getElementById('wz-region-val').textContent='${v}'"/>
+              ${l}
+            </label>`).join('')}
+          </div>
+          <span id="wz-region-val" style="display:none">${wizard.region}</span>
+        </div>
+        <div class="fl"><label>目标受众</label>
+          <select id="wz-audience">
+            <option value="all" ${wizard.audience==='all'?'selected':''}>所有人</option>
+            <option value="retarget" ${wizard.audience==='retarget'?'selected':''}>再营销人群</option>
+            <option value="lookalike" ${wizard.audience==='lookalike'?'selected':''}>相似受众</option>
+            <option value="interest" ${wizard.audience==='interest'?'selected':''}>兴趣受众</option>
+            <option value="custom" ${wizard.audience==='custom'?'selected':''}>自定义受众</option>
+          </select>
+        </div>
+        <div class="fl"><label>排期设置</label>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            ${[['now','立即投放'],['schedule','定时投放']].map(([v,l])=>`
+            <label style="flex:1;padding:9px;background:${wizard.schedule===v?'rgba(59,110,255,.12)':'var(--bg2)'};border:1px solid ${wizard.schedule===v?'var(--accent)':'var(--bd)'};border-radius:8px;text-align:center;cursor:pointer;font-size:12px">
+              <input type="radio" name="wz-sch" value="${v}" ${wizard.schedule===v?'checked':''} style="display:none" onchange="wizard.schedule='${v}';renderWizard()"/>
+              ${l}
+            </label>`).join('')}
+          </div>
+          ${wizard.schedule==='schedule'?`
+          <div class="fr">
+            <div class="fl"><label>开始日期</label><input id="wz-start" type="date" value="${wizard.startDate||fmt(tomorrow)}"/></div>
+            <div class="fl"><label>结束日期</label><input id="wz-end" type="date" value="${wizard.endDate||fmt(nextWeek)}"/></div>
+          </div>`:''}
+        </div>
+      `
+    } else if (wizard.step === 4) {
+      const selAccs = accs.filter(a => wizard.accountIds.includes(a.id))
+      content = `
+        <div style="background:rgba(59,110,255,.07);border:1px solid rgba(59,110,255,.18);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          ${[
+            ['广告名称', wizard.name],
+            ['推广目标', {install:'APP安装',click:'点击',view:'曝光',lead:'表单',purchase:'购买',register:'注册'}[wizard.objective]||wizard.objective],
+            ['出价类型', wizard.bidType],
+            ['出价金额', `¥${wizard.bidAmount}`],
+            ['日预算', `¥${wizard.budget}`],
+            ['投放地区', wizard.region],
+            ['目标受众', wizard.audience],
+            ['排期', wizard.schedule==='now'?'立即投放':`${wizard.startDate} ~ ${wizard.endDate}`],
+            ['选用素材', wizard.mats.length?`${wizard.mats.length} 个`:'未选择'],
+          ].map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05);padding-bottom:8px">
+              <span style="color:var(--tx2)">${k}</span>
+              <span style="font-weight:600">${v}</span>
+            </div>`).join('')}
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:10px">将在以下 ${selAccs.length} 个账号发布：</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${selAccs.map(a=>`
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;font-size:13px">
+              <span style="font-size:16px">${{facebook:'📘',google:'📗',tiktok:'📱',twitter:'🐦'}[a.platform?.toLowerCase()]||'📣'}</span>
+              <div><div style="font-weight:600">${a.account_name||a.account_id}</div><div style="font-size:11px;color:var(--tx3)">${a.platform}</div></div>
+              <span class="tag t-on" style="margin-left:auto;font-size:10px">将发布</span>
+            </div>`).join('')}
+          </div>
+        </div>
+        <div style="padding:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:8px;font-size:12px;color:var(--grn);margin-top:8px">
+          🚀 确认后将同时在 ${selAccs.length} 个账号创建广告，每个账号独立计费
+        </div>
+      `
+    }
+
+    openModal(`批量发布广告（${wizard.step}/4）`, `
+      <div style="display:flex;align-items:center;gap:0;margin-bottom:20px">${stepBar}</div>
+      <div id="wz-content">${content}</div>
+    `,
+    wizard.step < 4 ? '下一步 →' : '🚀 立即发布',
+    async () => {
+      // 收集当前步骤的值
+      if (wizard.step === 1) {
+        wizard.name = document.getElementById('wz-name')?.value?.trim() || ''
+        wizard.bidType = document.getElementById('wz-bidtype')?.value || 'CPC'
+        wizard.bidAmount = parseFloat(document.getElementById('wz-bid')?.value || 5)
+        wizard.budget = parseFloat(document.getElementById('wz-budget')?.value || 500)
+        const obj = document.querySelector('[name=wz-obj]:checked')?.value
+        if (obj) wizard.objective = obj
+        if (!wizard.name) { toast('请填写广告名称', 'err'); return }
+        wizard.step = 2; closeModal(); renderWizard()
+      } else if (wizard.step === 2) {
+        wizard.accountIds = [...document.querySelectorAll('[name=wz-acc]:checked')].map(c => +c.value)
+        if (!wizard.accountIds.length) { toast('请至少选择一个广告账号', 'err'); return }
+        wizard.step = 3; closeModal(); renderWizard()
+      } else if (wizard.step === 3) {
+        wizard.audience = document.getElementById('wz-audience')?.value || 'all'
+        const sch = document.querySelector('[name=wz-sch]:checked')?.value
+        if (sch) wizard.schedule = sch
+        if (wizard.schedule === 'schedule') {
+          wizard.startDate = document.getElementById('wz-start')?.value || ''
+          wizard.endDate   = document.getElementById('wz-end')?.value   || ''
+        }
+        const reg = document.querySelector('[name=wz-region]:checked')?.value
+        if (reg) wizard.region = reg
+        wizard.step = 4; closeModal(); renderWizard()
+      } else {
+        // 发布
+        const d = await api('/campaign/add', {method:'POST', body: JSON.stringify({
+          name: wizard.name, bidType: wizard.bidType, bidAmount: wizard.bidAmount,
+          budget: wizard.budget, accountIds: wizard.accountIds,
+          objective: wizard.objective, region: wizard.region, audience: wizard.audience,
+          schedule: wizard.schedule, startDate: wizard.startDate, endDate: wizard.endDate,
+          materialIds: wizard.mats
+        })})
+        if (d.code === 200) {
+          toast(`✅ 成功在 ${d.data?.count||wizard.accountIds.length} 个账号发布广告！`, 'ok')
+          closeModal(); UI.selMats.clear()
+          loadCamp()
+        } else {
+          toast(d.msg || '发布失败', 'err')
+        }
+      }
+    },
+    '← 上一步',
+    () => {
+      if (wizard.step > 1) { wizard.step--; closeModal(); renderWizard() }
+      else closeModal()
+    })
+  }
+  renderWizard()
+}
+
+
+// ─── ORG MANAGEMENT ──────────────────────────────────────────
+async function pageOrg() {
+  $('tba').innerHTML = `<button class="btn-s" onclick="openBind()">绑定已有账号</button><button class="btn-p" style="margin-left:6px" onclick="openNewMember()">+ 新建成员</button>`
+  loading()
+  const [mr,sr] = await Promise.all([api('/org/members'), api('/org/stats')])
+  const members=mr.data?.list||[], stats=sr.data||{}
+
+  $('main').innerHTML = `
+    <div class="sg">
+      <div class="sc c1"><div class="sc-l">团队成员</div><div class="sc-v">${stats.memberCount||0}</div><div class="sc-s">绑定优化师</div></div>
+      <div class="sc c2"><div class="sc-l">广告账号</div><div class="sc-v">${stats.accountCount||0}</div><div class="sc-s">全团队合计</div></div>
+      <div class="sc c3"><div class="sc-l">广告活动</div><div class="sc-v">${stats.campaignCount||0}</div><div class="sc-s">全团队合计</div></div>
+      <div class="sc c4"><div class="sc-l">累计消耗</div><div class="sc-v" style="font-size:18px">${fM(stats.totalSpend||0)}</div><div class="sc-s">全团队</div></div>
+    </div>
+    <div class="pn">
+      <div class="ph"><span class="pt">👥 团队成员（${members.length}人）</span></div>
+      <div style="padding:15px">${members.length ? `<div class="mg2">${members.map(m=>`
+        <div class="mcard">
+          <div class="mct">
+            <div class="mca">${(m.nickname||m.username||'U')[0].toUpperCase()}</div>
+            <div><div class="mcn">${m.nickname||m.username}</div><div class="mcu">@${m.username} · Lv.${m.level||1}</div></div>
+          </div>
+          <div class="mcs">
+            <div class="msi"><div class="msv">${fM(m.wallet_balance||0)}</div><div class="msl">余额</div></div>
+            <div class="msi"><div class="msv">${fM(m.total_income||0)}</div><div class="msl">总收入</div></div>
+          </div>
+          <div class="mca2">
+            <button class="btn-gh btn-sm" style="flex:1">查看详情</button>
+            <button class="btn-dn btn-sm" onclick="rmMember(${m.id})">移除</button>
+          </div>
+        </div>`).join('')}</div>` : ep('👥','暂无团队成员','绑定或新建优化师账号')}
+      </div>
+    </div>
+  `
+}
+
+function openBind(){
+  om('绑定已有优化师',`<div class="fl"><label>优化师用户名 *</label><input id="bun" placeholder="输入对方的ACTBOO用户名"/><div class="ht">对方需已注册个人优化师账号</div></div>`,
+  '绑定',async()=>{const u=$('bun').value.trim();if(!u){toast('请输入用户名','err');return}
+    const d=await api('/org/member/bind',{method:'POST',body:JSON.stringify({username:u})})
+    if(d.code===200){toast('绑定成功','ok');cm();pageOrg()}else toast(d.msg,'err')})
+}
+function openNewMember(){
+  om('新建优化师账号',`
+    <div class="fr">
+      <div class="fl"><label>用户名 *</label><input id="nu" placeholder="4-32位，字母数字"/></div>
+      <div class="fl"><label>密码 *</label><input id="np" type="password" placeholder="6位以上"/></div>
+    </div>
+    <div class="fr">
+      <div class="fl"><label>昵称</label><input id="nn" placeholder="显示名称（选填）"/></div>
+      <div class="fl"><label>手机号</label><input id="nph" placeholder="选填"/></div>
+    </div>
+    <div style="font-size:11px;color:var(--tx3);padding:7px;background:var(--bg2);border-radius:7px">💡 新建账号后自动绑定到您的组织，成员可用此账号登录</div>
+  `,'创建并绑定',async()=>{
+    const u=$('nu').value.trim(),p=$('np').value
+    if(!u||!p){toast('用户名和密码不能为空','err');return}
+    const d=await api('/auth/register',{method:'POST',body:JSON.stringify({username:u,password:p,nickname:$('nn').value,phone:$('nph').value,userType:0})})
+    if(d.code===200){await api('/org/member/bind',{method:'POST',body:JSON.stringify({username:u})});toast('创建并绑定成功','ok');cm();pageOrg()}else toast(d.msg,'err')
+  })
+}
+async function rmMember(id){
+  if(!confirm('确认移除该成员？'))return
+  const d=await api(`/org/member/${id}`,{method:'DELETE'})
+  if(d.code===200){toast('已移除','ok');pageOrg()}else toast(d.msg,'err')
+}
+
+// ─── PROFILE ─────────────────────────────────────────────────
+async function pageProf() {
+  loading()
+  const d=await api('/user/profile'); const u=d.data||{}
+  const isOrg=u.user_type===1
+
+  $('main').innerHTML = `<div style="max-width:660px;display:flex;flex-direction:column;gap:15px">
+    <div class="pn"><div class="ph"><span class="pt">👤 基本信息</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:13px">
+        <div class="fr">
+          <div class="fl"><label>用户名（不可修改）</label><input value="${u.username||''}" readonly style="opacity:.5"/></div>
+          <div class="fl"><label>昵称</label><input id="pn_" value="${u.nickname||''}"/></div>
+        </div>
+        <div class="fr">
+          <div class="fl"><label>手机号</label><input id="pp" value="${u.phone||''}" type="tel"/></div>
+          <div class="fl"><label>邮箱</label><input id="pe" value="${u.email||''}" type="email"/></div>
+        </div>
+        ${isOrg?`<div class="fr">
+          <div class="fl"><label>组织名称</label><input id="po" value="${u.orgName||''}"/></div>
+          <div class="fl"><label>联系人</label><input id="pc" value="${u.contact||''}"/></div>
+        </div>`:`<div class="fl"><label>个人简介</label><textarea id="pi" rows="2">${u.intro||''}</textarea></div>`}
+        <button class="btn-p" style="width:fit-content" onclick="saveProf()">💾 保存修改</button>
+      </div>
+    </div>
+    <div class="pn"><div class="ph"><span class="pt">🔒 修改密码</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:12px">
+        <div class="fr">
+          <div class="fl"><label>原密码</label><input id="po_" type="password" placeholder="输入原密码"/></div>
+          <div class="fl"><label>新密码</label><input id="pn__" type="password" placeholder="6位以上"/></div>
+        </div>
+        <button class="btn-p" style="width:fit-content" onclick="chgPwd()">🔒 修改密码</button>
+      </div>
+    </div>
+    ${u.walletBalance!=null?`<div class="pn"><div class="ph"><span class="pt">💰 我的钱包</span></div><div class="pb">
+      <div class="g3">
+        <div class="sc" style="margin:0"><div class="sc-l">钱包余额</div><div class="sc-v" style="color:var(--gn)">${fM(u.walletBalance||0)}</div></div>
+        <div class="sc" style="margin:0"><div class="sc-l">历史总收入</div><div class="sc-v">${fM(u.totalIncome||0)}</div></div>
+        <div class="sc" style="margin:0"><div class="sc-l">会员等级</div><div class="sc-v" style="color:var(--gd)">Lv.${u.level||1}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:13px">
+        <button class="btn-p btn-sm">申请提现</button>
+        <button class="btn-s btn-sm" style="padding:5px 12px">流水记录</button>
+      </div>
+    </div></div>`:''}
+    <div class="pn"><div class="ph"><span class="pt">ℹ️ 账号信息</span></div><div class="pb">
+      <table style="min-width:0"><tbody>
+        <tr><td style="color:var(--tx3);width:110px">账号ID</td><td>#${u.id}</td></tr>
+        <tr><td style="color:var(--tx3)">账号类型</td><td>${{0:'个人优化师',1:'优化师组织',9:'超级管理员'}[u.user_type]||'-'}</td></tr>
+        <tr><td style="color:var(--tx3)">注册时间</td><td>${fD(u.created_at)}</td></tr>
+        <tr><td style="color:var(--tx3)">最后登录</td><td>${fD(u.last_login)||'首次登录'}</td></tr>
+        <tr><td style="color:var(--tx3)">账号状态</td><td><span class="tag t-on">正常</span></td></tr>
+      </tbody></table>
+    </div></div>
+  </div>`
+}
+
+async function saveProf(){
+  const body={nickname:$('pn_')?.value,phone:$('pp')?.value,email:$('pe')?.value,intro:$('pi')?.value,orgName:$('po')?.value,contact:$('pc')?.value}
+  const d=await api('/user/profile',{method:'PUT',body:JSON.stringify(body)})
+  if(d.code===200){toast('保存成功','ok');if(body.nickname){$('uname').textContent=body.nickname;$('av').textContent=body.nickname[0].toUpperCase()}}else toast(d.msg,'err')
+}
+async function chgPwd(){
+  const o=$('po_')?.value,n=$('pn__')?.value
+  if(!o||!n){toast('请填写密码','err');return}if(n.length<6){toast('新密码至少6位','err');return}
+  const d=await api('/user/password',{method:'PUT',body:JSON.stringify({oldPassword:o,newPassword:n})})
+  if(d.code===200){toast('修改成功，即将重新登录','ok');setTimeout(logout,2000)}else toast(d.msg,'err')
+}
+function logout(){localStorage.removeItem('token');localStorage.removeItem('userInfo');location.href='/login'}
+
+// ═══════════════════════════════════════
+// ── 广告报表 ─────────────────────────────
+// ═══════════════════════════════════════
+async function renderReport(){
+  $('tb-actions').innerHTML=`<select id="rp-period" class="tb-sec" onchange="loadReport()" style="cursor:pointer"><option value="7">近7天</option><option value="14">近14天</option><option value="30">近30天</option></select>`
+  loading();await loadReport()
+}
+async function loadReport(){
+  const period=document.getElementById('rp-period')?.value||'7'
+  const[od,cd]=await Promise.all([api('/report/overview?period='+period),api('/report/campaigns')])
+  const s=od.data?.summary||{},daily=od.data?.daily||[],platforms=od.data?.platforms||[],funnel=od.data?.funnel||[],camps=cd.data||[]
+  $('content').innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card c1"><div class="sc-label">总消耗</div><div class="sc-val" style="color:var(--accent)">${fmtM(s.totalSpend||0)}</div><div class="sc-sub">近${period}天</div></div>
+      <div class="stat-card c2"><div class="sc-label">总点击 / CTR</div><div class="sc-val" style="color:var(--green)">${fmtN(s.totalClicks||0)}</div><div class="sc-sub">CTR ${s.avgCtr||0}%</div></div>
+      <div class="stat-card c3"><div class="sc-label">总安装 / CVR</div><div class="sc-val" style="color:var(--amber)">${fmtN(s.totalInstalls||0)}</div><div class="sc-sub">CVR ${s.avgCvr||0}%</div></div>
+      <div class="stat-card c4"><div class="sc-label">均CPI / CPC</div><div class="sc-val" style="color:#a78bfa;font-size:20px">${fmtM(s.avgCpi||0)}</div><div class="sc-sub">CPC ${fmtM(s.avgCpc||0)}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">📈 每日消耗趋势</span></div><div class="panel-body"><div style="height:180px;background:var(--bg2);border-radius:10px;display:flex;align-items:flex-end;gap:3px;padding:10px 12px 0" id="ch-spend2"></div></div></div>
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">🖱️ 每日点击趋势</span></div><div class="panel-body"><div style="height:180px;background:var(--bg2);border-radius:10px;display:flex;align-items:flex-end;gap:3px;padding:10px 12px 0" id="ch-clicks2"></div></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">🥧 平台消耗分布</span></div><div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
+        ${platforms.map((p,i)=>{const c=['var(--accent)','var(--green)','var(--amber)','var(--purple)'][i];return`<div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px;font-weight:600">${p.name}</span><span style="font-size:12px;color:var(--text3)">${fmtM(p.spend)} · ${p.pct}%</span></div><div style="height:8px;background:var(--bg2);border-radius:4px"><div style="height:100%;width:${p.pct}%;background:${c};border-radius:4px"></div></div></div>`}).join('')}
+      </div></div>
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">🔽 转化漏斗</span></div><div class="panel-body" style="display:flex;flex-direction:column;gap:6px">
+        ${funnel.map((f,i)=>{const pct=Math.round(f.value/(funnel[0]?.value||1)*100);const c=['var(--accent)','var(--accent2)','var(--green)','var(--amber)','var(--purple)'][i];return`<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">${f.stage}</span><span style="font-size:12px;font-weight:600">${f.label}</span><span style="font-size:11px;color:var(--text3)">${pct}%</span></div><div style="height:22px;background:var(--bg2);border-radius:5px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${c};border-radius:5px;opacity:.75;display:flex;align-items:center;padding:0 8px;font-size:11px;color:#fff">${pct>=18?f.stage:''}</div></div></div>`}).join('')}
+      </div></div>
+    </div>
+    <div class="panel"><div class="panel-hdr"><span class="panel-title">🚀 广告活动数据明细</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>广告名称</th><th>账号</th><th>消耗</th><th>点击</th><th>安装</th><th>CTR</th><th>CVR</th><th>CPI</th><th>ROI</th></tr></thead>
+        <tbody>${camps.map(c=>`<tr><td class="td-name">${c.name}</td><td style="font-size:11px;color:var(--text3)">${c.account_name||'-'}</td><td class="td-amt">${fmtM(c.spend)}</td><td>${fmtN(c.clicks)}</td><td>${fmtN(c.installs)}</td><td>${c.ctr}%</td><td>${c.cvr}%</td><td>${fmtM(c.cpi)}</td><td style="color:${c.roi>=2?'var(--green)':'var(--amber)'};font-weight:600">${c.roi}x</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="panel"><div class="panel-hdr"><span class="panel-title">📋 每日明细</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>日期</th><th>消耗</th><th>曝光</th><th>点击</th><th>安装</th><th>CTR</th><th>CVR</th><th>CPC</th><th>CPI</th></tr></thead>
+        <tbody>${[...daily].reverse().map(d=>`<tr><td>${d.date}</td><td class="td-amt">${fmtM(d.spend)}</td><td>${fmtN(d.impressions)}</td><td>${fmtN(d.clicks)}</td><td>${fmtN(d.installs)}</td><td>${d.ctr}%</td><td>${d.cvr}%</td><td>${fmtM(d.cpc)}</td><td>${fmtM(d.cpi)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>`
+  const drawB=(id,data,key,col)=>{const el=document.getElementById(id);if(!el)return;const mx=Math.max(...data.map(d=>d[key]),1);el.innerHTML=data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%"><div style="width:100%;border-radius:3px 3px 0 0;background:${col};min-height:3px;height:${Math.round(d[key]/mx*165)+3}px" title="${fmtN(d[key])}"></div><div style="font-size:8px;color:var(--text3);padding-bottom:3px;white-space:nowrap">${d.date}</div></div>`).join('')}
+  drawB('ch-spend2', daily,'spend', 'linear-gradient(180deg,var(--accent),rgba(59,110,255,.2))')
+  drawB('ch-clicks2',daily,'clicks','linear-gradient(180deg,var(--green),rgba(34,197,94,.2))')
+}
+
+// ═══════════════════════════════════════
+// ── 我的钱包 ──────────────────────────
+// ═══════════════════════════════════════
+async function renderWallet(){
+  $('tb-actions').innerHTML=`<button class="tb-btn" onclick="openWithdraw()">申请提现</button>`
+  loading()
+  const[pd,td]=await Promise.all([api('/user/profile'),api('/wallet/txns?pageSize=20')])
+  const u=pd.data||{},txns=td.data?.list||[]
+  const tMap={task_reward:'任务酬劳',withdraw:'提现',bonus:'奖励金',refund:'退款'}
+  const tCls={task_reward:'tag-on',withdraw:'tag-off',bonus:'tag-on',refund:'tag-pen'}
+  $('content').innerHTML=`
+    <div style="background:linear-gradient(135deg,rgba(59,110,255,.18),rgba(0,212,255,.1));border:1px solid rgba(59,110,255,.25);border-radius:14px;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div><div style="font-size:12px;color:var(--text2);margin-bottom:6px">💰 钱包余额</div><div style="font-size:36px;font-weight:800;color:var(--accent2)">${fmtM(u.walletBalance||0)}</div><div style="font-size:12px;color:var(--text3);margin-top:6px">历史总收入 ${fmtM(u.totalIncome||0)}</div></div>
+      <div style="display:flex;gap:10px"><button class="tb-btn" onclick="openWithdraw()">申请提现</button><button class="tb-sec" onclick="renderWallet()">刷新</button></div>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card c3"><div class="sc-label">会员等级</div><div class="sc-val" style="color:var(--gold)">Lv.${u.level||1}</div><div class="sc-sub">${['','初级','中级','高级','资深','专家'][u.level||1]||''}优化师</div></div>
+      <div class="stat-card c1"><div class="sc-label">历史总收入</div><div class="sc-val" style="font-size:18px">${fmtM(u.totalIncome||0)}</div><div class="sc-sub">累计收入</div></div>
+      <div class="stat-card c4"><div class="sc-label">经验值</div><div class="sc-val">${u.experience||0}</div><div class="sc-sub">成长积分</div></div>
+    </div>
+    <div class="panel"><div class="panel-hdr"><span class="panel-title">📋 资金流水</span></div><div class="tbl-wrap">
+      ${txns.length?`<table><thead><tr><th>类型</th><th>金额</th><th>余额</th><th>备注</th><th>时间</th></tr></thead><tbody>
+        ${txns.map(t=>`<tr><td><span class="tag ${tCls[t.type]||'tag-draft'}">${tMap[t.type]||t.type}</span></td><td style="color:${t.amount>=0?'var(--green)':'var(--red)'};font-weight:600">${t.amount>=0?'+':''}${fmtM(t.amount)}</td><td style="color:var(--text2)">${fmtM(t.balance_after)}</td><td style="font-size:12px;color:var(--text3)">${t.remark||'-'}</td><td style="font-size:11px;color:var(--text3)">${(t.created_at||'').substring(0,16)}</td></tr>`).join('')}
+      </tbody></table>`:'<div style="padding:30px;text-align:center;color:var(--text3)">暂无流水记录</div>'}
+    </div></div>`
+}
+function openWithdraw(){
+  openModal('申请提现',`<div style="padding:12px;background:rgba(59,110,255,.06);border:1px solid rgba(59,110,255,.15);border-radius:8px;font-size:13px;margin-bottom:4px">最低提现 ¥50，预计1-3个工作日到账</div><div class="field"><label>提现金额（¥）</label><input id="wd-amt" type="number" min="50" step="0.01" placeholder="最低 50 元"/></div><div class="field"><label>提现方式</label><select id="wd-method"><option value="alipay">💙 支付宝</option><option value="wechat">💚 微信</option><option value="bank">🏦 银行卡</option></select></div><div class="field"><label>收款账号</label><input id="wd-acc" placeholder="支付宝账号/手机号"/></div><div class="field"><label>真实姓名</label><input id="wd-name" placeholder="与收款账号实名一致"/></div>`,
+  '提交申请',async()=>{
+    const amount=parseFloat(document.getElementById('wd-amt').value),account=document.getElementById('wd-acc').value.trim(),realName=document.getElementById('wd-name').value.trim()
+    if(!amount||amount<50){toast('最低提现¥50','err');return}
+    if(!account||!realName){toast('请填写完整信息','err');return}
+    const d=await api('/withdraw/apply',{method:'POST',body:JSON.stringify({amount,method:document.getElementById('wd-method').value,account,realName})})
+    if(d.code===200){toast('提现申请已提交','ok');closeModal();renderWallet()}else toast(d.msg,'err')
+  })
+}
+
+// ═══════════════════════════════════════
+// ── 消息通知 ──────────────────────────
+// ═══════════════════════════════════════
+async function renderNotice(){
+  $('tb-actions').innerHTML=`<button class="tb-sec" onclick="readAllNotice()">全部已读</button>`
+  loading()
+  const d=await api('/notice/list');const list=d.data?.list||[]
+  const tIco={system:'🔔',task:'💼',announce:'📢',reward:'💰'}
+  $('content').innerHTML=`<div class="panel"><div class="panel-hdr"><span class="panel-title">🔔 消息通知（${d.data?.unread||0}条未读）</span><span class="panel-act" onclick="readAllNotice()">全部已读</span></div>
+    ${list.length?`<div>${list.map(n=>`<div onclick="readNotice(${n.id},this)" style="display:flex;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);cursor:pointer;background:${n.is_read?'transparent':'rgba(59,110,255,.04)'}">
+      <div style="width:38px;height:38px;border-radius:50%;background:${n.is_read?'var(--bg2)':'rgba(59,110,255,.15)'};display:grid;place-items:center;font-size:18px;flex-shrink:0">${tIco[n.type]||'🔔'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:13px;font-weight:${n.is_read?500:700};color:${n.is_read?'var(--text2)':'var(--text)'}">${n.title}</span>${!n.is_read?'<span style="width:7px;height:7px;background:var(--red);border-radius:50%;flex-shrink:0"></span>':''}</div>
+        <div style="font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.content||''}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px">${(n.created_at||'').substring(0,16)}</div>
+      </div>
+    </div>`).join('')}</div>`:'<div style="padding:40px;text-align:center;color:var(--text3)">暂无消息</div>'}
+  </div>`
+}
+async function readNotice(id,el){
+  await api(`/notice/${id}/read`,{method:'PUT'})
+  el.style.background='transparent'
+  const dot=el.querySelector('[style*="background:var(--red)"]');if(dot)dot.remove()
+}
+async function readAllNotice(){
+  await api('/notice/read_all',{method:'PUT'});toast('全部已读','ok');renderNotice()
+}
+
+init()
+</script>
+</body>
+</html>

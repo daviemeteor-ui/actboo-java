@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ACTBOO 运营管理平台 · OMS</title>
+<style>
+:root{--bg:#020509;--bg1:#06090F;--bg2:#0A0E1A;--bg3:#101524;--surface:rgba(255,255,255,.03);--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);--accent:#3B6EFF;--accent2:#00D4FF;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--gold:#F5C518;--purple:#8b5cf6;--pink:#ec4899;--text:#E8ECF8;--text2:#7A85A8;--text3:#3A4268;--r:10px;--rl:14px;--sidebar:232px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;display:flex}
+button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font-family:inherit}
+.sb{width:var(--sidebar);background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid var(--border)}
+.sb-ico{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),#c47500);border-radius:8px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.sb-name{font-size:15px;font-weight:800}.sb-tag{margin-left:auto;font-size:9px;padding:2px 7px;background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.25);color:var(--gold);border-radius:100px}
+.sb-user{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#c47500);display:grid;place-items:center;font-size:13px;font-weight:700;color:#000;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600}.sb-role{font-size:10px;color:var(--gold)}
+.nav-sec{padding:10px 14px 3px;font-size:9px;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 14px;margin:1px 6px;border-radius:var(--r);font-size:13px;color:var(--text2);cursor:pointer;transition:all .18s;user-select:none}
+.ni:hover{background:var(--surface);color:var(--text)}.ni.active{background:rgba(245,197,24,.08);color:var(--gold);border:1px solid rgba(245,197,24,.15)}
+.ni-i{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.sb-foot{margin-top:auto;padding:10px 6px;border-top:1px solid var(--border)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:52px;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:700;flex:1}.tb-tag{padding:4px 12px;background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.2);border-radius:100px;font-size:11px;color:var(--gold)}
+.tb-btn{padding:7px 16px;background:linear-gradient(135deg,var(--accent),#2040c0);color:#fff;border-radius:8px;font-size:13px;font-weight:600}.tb-btn:hover{opacity:.85}
+.content{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sc{background:var(--bg1);border:1px solid var(--border);border-radius:var(--rl);padding:18px;position:relative;overflow:hidden;transition:border-color .2s}
+.sc:hover{border-color:var(--border2)}.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.a::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}.sc.b::before{background:linear-gradient(90deg,var(--green),#10b981)}
+.sc.c::before{background:linear-gradient(90deg,var(--gold),#e07b00)}.sc.d::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.sc-l{font-size:10px;color:var(--text3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.6px}.sc-v{font-size:26px;font-weight:700;line-height:1;margin-bottom:4px}.sc-s{font-size:11px;color:var(--text3)}
+.sc-trend{font-size:10px;margin-top:8px;padding:2px 8px;border-radius:100px;display:inline-flex;align-items:center;gap:3px}
+.up{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.pn{background:var(--bg1);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.pt{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}.pb{padding:18px}
+.pa{font-size:12px;color:var(--accent);cursor:pointer;padding:4px 10px;border:1px solid rgba(59,110,255,.2);border-radius:6px}.pa:hover{background:rgba(59,110,255,.08)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ch{height:180px;background:var(--bg2);border-radius:10px;display:flex;align-items:flex-end;gap:3px;padding:10px 12px 0;overflow:hidden}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;transition:all .4s ease}.bar:hover{filter:brightness(1.3)}
+.bl{font-size:8px;color:var(--text3);padding-bottom:3px;white-space:nowrap}
+.bgu{background:linear-gradient(180deg,var(--gold),rgba(245,197,24,.15))}.bbl{background:linear-gradient(180deg,var(--accent),rgba(59,110,255,.15))}.bgr{background:linear-gradient(180deg,var(--green),rgba(34,197,94,.15))}.bpp{background:linear-gradient(180deg,var(--purple),rgba(139,92,246,.15))}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{font-size:10px;color:var(--text3);font-weight:500;text-align:left;padding:8px 14px;border-bottom:1px solid var(--border);white-space:nowrap;letter-spacing:.5px;text-transform:uppercase}
+td{font-size:12px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(255,255,255,.02)}
+.tn{color:var(--text);font-weight:600}.tc{font-family:monospace;font-size:11px;color:var(--accent2)}.tg{color:var(--green);font-weight:600}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:500;white-space:nowrap}
+.ton{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}.tof{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+.tpe{background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.2)}.tdr{background:rgba(139,148,184,.08);color:var(--text2);border:1px solid var(--border)}
+.tbl2{background:rgba(59,110,255,.1);color:var(--accent);border:1px solid rgba(59,110,255,.2)}.tpu{background:rgba(139,92,246,.1);color:var(--purple);border:1px solid rgba(139,92,246,.2)}
+.fb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01)}
+.fi{padding:7px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent)}.fib{padding:7px 14px;background:rgba(59,110,255,.1);border:1px solid rgba(59,110,255,.25);border-radius:8px;color:var(--accent);font-size:12px}.fib:hover{background:rgba(59,110,255,.2)}
+.fic{margin-left:auto;font-size:11px;color:var(--text3)}
+.pg{display:flex;align-items:center;gap:6px;justify-content:center;padding:14px}
+.pgb{padding:5px 11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;transition:all .2s}.pgb:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.pgb:disabled{opacity:.35;cursor:not-allowed}.pgi{font-size:11px;color:var(--text3)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:200;display:none;place-items:center;padding:20px}.ov.show{display:grid}
+.modal{background:var(--bg1);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}.mh h3{font-size:15px;font-weight:700}
+.mc{padding:20px 22px;display:flex;flex-direction:column;gap:14px}.mf{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;color:var(--text2);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{resize:vertical;min-height:80px}.field .hint{font-size:11px;color:var(--text3)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bp{padding:8px 20px;background:linear-gradient(135deg,var(--accent),#2040c0);color:#fff;border-radius:8px;font-size:13px;font-weight:600}.bp:hover{opacity:.85}
+.bc{padding:8px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px}.bc:hover{color:var(--text)}
+.bg{background:none;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:11px;transition:all .2s}.bg:hover{border-color:var(--accent);color:var(--accent)}
+.bsm{padding:4px 10px;border-radius:6px;font-size:11px}
+.info-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}.info-row:last-child{border-bottom:none}
+.info-label{font-size:11px;color:var(--text3);width:100px;flex-shrink:0}.info-val{font-size:13px;color:var(--text)}
+.prog{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:6px}.prog-bar{height:100%;border-radius:3px;transition:width .6s ease}
+.empty{text-align:center;padding:44px 20px;color:var(--text3)}.empty-i{font-size:40px;margin-bottom:10px}.empty-t{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:5px}.empty-s{font-size:12px}
+#toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:999;pointer-events:none}
+.toast{padding:10px 16px;border-radius:9px;font-size:12px;border:1px solid;animation:tin .3s ease;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:all}
+.tok{background:rgba(4,8,18,.96);border-color:rgba(34,197,94,.3);color:var(--green)}.ter{background:rgba(4,8,18,.96);border-color:rgba(239,68,68,.3);color:var(--red)}.tin{background:rgba(4,8,18,.96);border-color:rgba(59,110,255,.3);color:var(--accent2)}
+@keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sb">
+  <div class="sb-logo"><span class="sb-ico">⚙️</span><span class="sb-name">ACTBOO</span><span class="sb-tag">OMS</span></div>
+  <div class="sb-user"><div class="sb-av" id="sb-av">A</div><div><div class="sb-uname" id="sb-name">管理员</div><div class="sb-role">超级管理员</div></div></div>
+  <div class="nav-sec">总览</div>
+  <div class="ni active" onclick="nav('dashboard',this)"><span class="ni-i">📊</span><span>数据快报</span></div>
+  <div class="nav-sec">用户管理</div>
+  <div class="ni" onclick="nav('optimizers',this)"><span class="ni-i">👤</span><span>个人优化师</span></div>
+  <div class="ni" onclick="nav('organizations',this)"><span class="ni-i">🏢</span><span>优化师组织</span></div>
+  <div class="nav-sec">内容运营</div>
+  <div class="ni" onclick="nav('articles',this)"><span class="ni-i">📰</span><span>信息发布</span></div>
+  <div class="ni" onclick="nav('courses',this)"><span class="ni-i">🎓</span><span>课程管理</span></div>
+  <div class="ni" onclick="nav('tasks',this)"><span class="ni-i">💼</span><span>广告任务</span></div>
+  <div class="ni" onclick="nav('banners',this)"><span class="ni-i">🖼️</span><span>Banner管理</span></div>
+  <div class="nav-sec">财务</div>
+  <div class="ni" onclick="nav('income',this)"><span class="ni-i">💰</span><span>收入流水</span></div>
+  <div class="ni" onclick="nav('payout',this)"><span class="ni-i">💳</span><span>支出结算</span></div>
+  <div class="nav-sec">审核</div>
+  <div class="ni" onclick="nav('audit',this)"><span class="ni-i">✅</span><span>资质审核</span><span id="audit-dot" style="display:none;margin-left:auto;min-width:18px;height:18px;padding:0 5px;background:var(--red);border-radius:100px;font-size:10px;font-weight:700;color:#fff;display:none;place-items:center" id="audit-badge"></span></div>
+  <div class="ni" onclick="nav('withdraw',this)"><span class="ni-i">💳</span><span>提现审批</span></div>
+  <div class="nav-sec">数据分析</div>
+  <div class="ni" onclick="nav('active',this)"><span class="ni-i">📈</span><span>活跃统计</span></div>
+  <div class="sb-foot"><div class="ni" style="color:var(--red)" onclick="doLogout()"><span class="ni-i">🚪</span><span>退出登录</span></div></div>
+</div>
+<div class="main">
+  <div class="topbar"><div class="tb-title" id="tb-title">数据快报</div><div id="tb-acts"></div><span class="tb-tag">⚙ 运营管理后台</span></div>
+  <div class="content" id="content"><div class="empty"><div class="empty-i">⏳</div><div class="empty-t">加载中...</div></div></div>
+</div>
+<div class="ov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh"><h3 id="m-title">-</h3><button class="bg" onclick="closeModal()">✕</button></div>
+    <div class="mc" id="m-body"></div>
+    <div class="mf" id="m-foot"><button class="bc" onclick="closeModal()">取消</button><button class="bp" id="m-ok">确认</button></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script>
+'use strict'
+let token=localStorage.getItem('token'),userInfo={}
+try{userInfo=JSON.parse(localStorage.getItem('userInfo')||'{}')}catch{}
+if(!token){location.href='/login'}
+const $=id=>document.getElementById(id)
+function toast(msg,t='in'){const el=document.createElement('div');el.className=`toast t${t}`;el.textContent=msg;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3500)}
+const fmtM=v=>'¥'+(+v||0).toLocaleString('zh',{minimumFractionDigits:2,maximumFractionDigits:2})
+const fmtN=v=>(+v||0).toLocaleString()
+const fmtD=s=>(s||'').substring(0,10)
+const loading=()=>$('content').innerHTML='<div class="empty"><div class="empty-i">⏳</div><div class="empty-t">加载中...</div></div>'
+const emptyBox=(i,t,s='')=>`<div class="empty"><div class="empty-i">${i}</div><div class="empty-t">${t}</div>${s?`<div class="empty-s">${s}</div>`:''}</div>`
+async function api(path,opts={}){try{const r=await fetch('/api'+path,{headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})},...opts});return await r.json()}catch(e){toast('网络错误','er');return{code:500,msg:'网络错误',data:null}}}
+function openModal(title,body,okLabel,onOk,showFoot=true){$('m-title').textContent=title;$('m-body').innerHTML=body;$('m-foot').style.display=showFoot?'':'none';$('m-ok').textContent=okLabel||'确认';$('m-ok').onclick=onOk;$('modal').classList.add('show')}
+const closeModal=()=>$('modal').classList.remove('show')
+const nick=userInfo.nickname||userInfo.username||'管理员'
+$('sb-av').textContent=nick[0]?.toUpperCase()||'A';$('sb-name').textContent=nick
+function nav(page,el){document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));el?.classList.add('active');$('tb-acts').innerHTML='';const titles={dashboard:'数据快报',optimizers:'个人优化师管理',organizations:'优化师组织管理',articles:'信息发布管理',courses:'课程管理',tasks:'代投广告任务',banners:'Banner管理',income:'收入流水',payout:'支出结算',audit:'优化师资质审核',withdraw:'提现申请审批',active:'用户活跃统计'};$('tb-title').textContent=titles[page]||page;({dashboard,optimizers,organizations,articles,courses,tasks,banners,income,payout,active})[page]?.()}
+async function dashboard(){loading();const[od,pd]=await Promise.all([api('/stats/overview'),api('/stats/platform')]);const o=od.data||{},p=pd.data||{};const t30=p.trend30||[],weekly=p.weekly||[],lvl=p.levelDist||[];const maxS=Math.max(...t30.map(t=>t.spend),1);$('content').innerHTML=`<div class="sg"><div class="sc a"><div class="sc-l">个人优化师</div><div class="sc-v" style="color:var(--accent2)">${fmtN(o.optimizerCount||0)}</div><div class="sc-s">平台注册总数</div><span class="sc-trend up">↑ 持续增长</span></div><div class="sc b"><div class="sc-l">优化师组织</div><div class="sc-v" style="color:var(--green)">${fmtN(o.orgCount||0)}</div><div class="sc-s">已注册组织</div><span class="sc-trend up">↑ 活跃</span></div><div class="sc c"><div class="sc-l">平台总收入（30天）</div><div class="sc-v" style="color:var(--gold)">${fmtM(p.totalIncome||0)}</div><div class="sc-s">含订阅/课程/任务</div><span class="sc-trend up">↑ 正增长</span></div><div class="sc d"><div class="sc-l">已结算酬劳（30天）</div><div class="sc-v" style="color:var(--purple)">${fmtM(p.totalPayout||0)}</div><div class="sc-s">优化师佣金</div><span class="sc-trend up">↑ 扩张中</span></div></div><div class="g2"><div class="pn"><div class="ph"><span class="pt">📈 消耗趋势（近30天）</span></div><div class="pb"><div class="ch" id="ch-spend"></div></div></div><div class="pn"><div class="ph"><span class="pt">🆕 新增用户（近30天）</span></div><div class="pb"><div class="ch" id="ch-users"></div></div></div></div><div class="g2"><div class="pn"><div class="ph"><span class="pt">💹 近8周收支对比</span></div><div class="pb"><table><thead><tr><th>周期</th><th>收入</th><th>支出</th><th>净利润</th><th>利润率</th></tr></thead><tbody>${weekly.slice(0,8).map(w=>{const pr=w.income-w.payout,mg=w.income>0?((pr/w.income)*100).toFixed(1):0;return`<tr><td>${w.week}</td><td class="tg">${fmtM(w.income)}</td><td style="color:var(--red)">${fmtM(w.payout)}</td><td style="color:var(--gold);font-weight:600">${fmtM(pr)}</td><td>${mg}%</td></tr>`}).join('')}</tbody></table></div></div><div class="pn"><div class="ph"><span class="pt">🏅 会员等级分布</span></div><div class="pb">${lvl.map((l,i)=>{const cls=['var(--text2)','var(--accent)','var(--green)','var(--gold)','var(--purple)'][i];const mx=Math.max(...lvl.map(x=>x.count),1);return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600;color:${cls}">${l.name} Lv.${i+1}</span><span style="font-size:12px;color:var(--text3)">${l.count} 人</span></div><div class="prog"><div class="prog-bar" style="width:${Math.round(l.count/mx*100)}%;background:${cls}"></div></div></div>`}).join('')}</div></div></div>`;const drawBar=(id,data,key,cls)=>{const el=$(id);if(!el)return;const mx=Math.max(...data.map(d=>d[key]),1);el.innerHTML=data.map(d=>`<div class="bw"><div class="bar ${cls}" style="height:${Math.round(d[key]/mx*158)+3}px" title="${fmtN(d[key])}"></div><div class="bl">${d.date}</div></div>`).join('')};drawBar('ch-spend',t30,'spend','bgu');drawBar('ch-users',t30,'newUsers','bbl')}
+let optPage=1,optKw=''
+async function optimizers(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openCreateUser(0)">+ 新建优化师</button>`;loading();const d=await api(`/user/optimizers?pageNum=${optPage}&pageSize=20${optKw?'&keyword='+encodeURIComponent(optKw):''}`)
+const{list=[],total=0,pageNum=1,pageSize=20}=d.data||{};const pages=Math.ceil(total/pageSize)||1
+$('content').innerHTML=`<div class="pn"><div class="fb"><input class="fi" id="opt-kw" placeholder="🔍 搜索昵称/用户名/手机..." value="${optKw}" style="min-width:200px" onkeydown="if(event.key==='Enter'){optKw=this.value;optPage=1;optimizers()}"/><button class="fib" onclick="optKw=document.getElementById('opt-kw').value;optPage=1;optimizers()">搜索</button><button class="bg" style="font-size:12px" onclick="optKw='';optPage=1;optimizers()">清除</button><span class="fic">共 <b style="color:var(--text)">${total}</b> 位优化师</span></div><div class="tw">${list.length?`<table><thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机</th><th>等级</th><th>钱包余额</th><th>历史收入</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>${list.map(u=>`<tr><td><span class="tc">#${u.id}</span></td><td><span class="tc">${u.username}</span></td><td class="tn">${u.nickname||'-'}</td><td style="font-size:11px">${u.phone||'-'}</td><td><span style="color:var(--gold);font-weight:700">Lv.${u.level||1}</span></td><td class="tg">${fmtM(u.walletBalance||u.wallet_balance||0)}</td><td>${fmtM(u.totalIncome||u.total_income||0)}</td><td style="font-size:10px;color:var(--text3)">${fmtD(u.created_at)}</td><td><span class="tag ${u.status===1?'ton':'tof'}">${u.status===1?'正常':'已禁用'}</span></td><td><div style="display:flex;gap:4px"><button class="bg bsm" onclick="viewUser(${u.id})">详情</button><button class="bg bsm" style="color:${u.status===1?'var(--red)':'var(--green)'}" onclick="toggleUser(${u.id},${u.status===1?0:1},optimizers)">${u.status===1?'禁用':'启用'}</button></div></td></tr>`).join('')}</tbody></table><div class="pg"><button class="pgb" onclick="optPage--;optimizers()" ${optPage<=1?'disabled':''}>‹ 上页</button><span class="pgi">第${pageNum}/${pages}页，共${total}条</span><button class="pgb" onclick="optPage++;optimizers()" ${pageNum>=pages?'disabled':''}>下页 ›</button></div>`:emptyBox('👤','暂无优化师数据')}</div></div>`}
+let orgPage=1,orgKw=''
+async function organizations(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openCreateUser(1)">+ 新建组织</button>`;loading();const d=await api(`/user/organizations?pageNum=${orgPage}&pageSize=20${orgKw?'&keyword='+encodeURIComponent(orgKw):''}`)
+const{list=[],total=0,pageNum=1,pageSize=20}=d.data||{};const pages=Math.ceil(total/pageSize)||1
+$('content').innerHTML=`<div class="pn"><div class="fb"><input class="fi" id="org-kw" placeholder="🔍 搜索组织名称/用户名..." value="${orgKw}" style="min-width:200px" onkeydown="if(event.key==='Enter'){orgKw=this.value;orgPage=1;organizations()}"/><button class="fib" onclick="orgKw=document.getElementById('org-kw').value;orgPage=1;organizations()">搜索</button><button class="bg" style="font-size:12px" onclick="orgKw='';orgPage=1;organizations()">清除</button><span class="fic">共 <b style="color:var(--text)">${total}</b> 个组织</span></div><div class="tw">${list.length?`<table><thead><tr><th>ID</th><th>用户名</th><th>组织名称</th><th>联系人</th><th>联系电话</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>${list.map(u=>`<tr><td><span class="tc">#${u.id}</span></td><td><span class="tc">${u.username}</span></td><td class="tn">${u.orgName||u.nickname||'-'}</td><td>${u.contact||'-'}</td><td style="font-size:11px">${u.contactPhone||u.phone||'-'}</td><td style="font-size:10px;color:var(--text3)">${fmtD(u.created_at)}</td><td><span class="tag ${u.status===1?'ton':'tof'}">${u.status===1?'正常':'已禁用'}</span></td><td><div style="display:flex;gap:4px"><button class="bg bsm" onclick="viewUser(${u.id})">详情</button><button class="bg bsm" style="color:${u.status===1?'var(--red)':'var(--green)'}" onclick="toggleUser(${u.id},${u.status===1?0:1},organizations)">${u.status===1?'禁用':'启用'}</button></div></td></tr>`).join('')}</tbody></table><div class="pg"><button class="pgb" onclick="orgPage--;organizations()" ${orgPage<=1?'disabled':''}>‹ 上页</button><span class="pgi">第${pageNum}/${pages}页</span><button class="pgb" onclick="orgPage++;organizations()" ${pageNum>=pages?'disabled':''}>下页 ›</button></div>`:emptyBox('🏢','暂无组织数据')}</div></div>`}
+async function toggleUser(uid,status,refreshFn){const d=await api(`/user/${uid}/status?status=${status}`,{method:'PUT'});if(d.code===200){toast(status===1?'已启用':'已禁用','ok');refreshFn()}else toast(d.msg,'er')}
+async function viewUser(uid){const d=await api(`/user/${uid}`);const u=d.data||{};openModal('用户详情',`<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;background:var(--bg2);border-radius:10px"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0">${(u.nickname||u.username||'?')[0].toUpperCase()}</div><div><div style="font-size:16px;font-weight:700">${u.nickname||u.username}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">@${u.username}</div></div><span class="tag ${u.status===1?'ton':'tof'}" style="margin-left:auto">${u.status===1?'正常':'已禁用'}</span></div><div class="info-row"><div class="info-label">账号ID</div><div class="info-val tc">#${u.id}</div></div><div class="info-row"><div class="info-label">手机号</div><div class="info-val">${u.phone||'-'}</div></div><div class="info-row"><div class="info-label">邮箱</div><div class="info-val">${u.email||'-'}</div></div>${u.level!=null?`<div class="info-row"><div class="info-label">会员等级</div><div class="info-val" style="color:var(--gold)">Lv.${u.level}</div></div>`:''} ${u.walletBalance!=null?`<div class="info-row"><div class="info-label">钱包余额</div><div class="info-val tg">${fmtM(u.walletBalance)}</div></div>`:''} ${u.orgName?`<div class="info-row"><div class="info-label">组织名称</div><div class="info-val">${u.orgName}</div></div>`:''}<div class="info-row"><div class="info-label">注册时间</div><div class="info-val" style="font-size:11px">${u.created_at||'-'}</div></div><div class="info-row"><div class="info-label">最后登录</div><div class="info-val" style="font-size:11px">${u.last_login||'-'}</div></div>`,'关闭',closeModal)}
+function openCreateUser(type){const lb=type===0?'个人优化师':'优化师组织';openModal(`新建${lb}账号`,`<div class="fr"><div class="field"><label>用户名 *</label><input id="nu-un" placeholder="4-32位字母数字"/></div><div class="field"><label>密码 *</label><input id="nu-pw" type="password" placeholder="6位以上"/></div></div><div class="fr"><div class="field"><label>昵称${type===1?'（组织名）':''}</label><input id="nu-nk" placeholder="${type===1?'组织名称':'显示名称'}"/></div><div class="field"><label>手机号</label><input id="nu-ph" type="tel" placeholder="选填"/></div></div>`,'创建账号',async()=>{const username=document.getElementById('nu-un').value.trim(),password=document.getElementById('nu-pw').value;if(!username||!password){toast('用户名和密码必填','er');return};const d=await api('/auth/register',{method:'POST',body:JSON.stringify({username,password,nickname:document.getElementById('nu-nk').value,phone:document.getElementById('nu-ph').value,userType:type})});if(d.code===200){toast('账号创建成功','ok');closeModal();type===0?optimizers():organizations()}else toast(d.msg,'er')})}
+let artPage=1,artKw=''
+async function articles(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openAddArticle()">+ 发布文章</button>`;loading();const d=await api(`/cms/articles?pageNum=${artPage}&pageSize=20${artKw?'&keyword='+encodeURIComponent(artKw):''}`);const{list=[],total=0,pageNum=1,pageSize=20}=d.data||{};const pages=Math.ceil(total/pageSize)||1;$('content').innerHTML=`<div class="pn"><div class="fb"><input class="fi" id="art-kw" placeholder="🔍 搜索文章标题..." value="${artKw}" style="min-width:200px" onkeydown="if(event.key==='Enter'){artKw=this.value;artPage=1;articles()}"/><button class="fib" onclick="artKw=document.getElementById('art-kw').value;artPage=1;articles()">搜索</button><span class="fic">共${total}篇</span></div><div class="tw">${list.length?`<table><thead><tr><th>标题</th><th>分类</th><th>类型</th><th>阅读量</th><th>发布时间</th><th>状态</th><th>操作</th></tr></thead><tbody>${list.map(a=>`<tr><td class="tn" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.title}</td><td><span class="tag tbl2">${a.category||'资讯'}</span></td><td>${a.type===1?'🎬 视频':'📝 图文'}</td><td>${fmtN(a.view_count||0)}</td><td style="font-size:10px;color:var(--text3)">${fmtD(a.published_at||a.created_at)}</td><td><span class="tag ${a.status===1?'ton':'tdr'}">${a.status===1?'已发布':'草稿'}</span></td><td><div style="display:flex;gap:4px"><button class="bg bsm" onclick="editArtStatus(${a.id},${a.status})">编辑</button><button class="bg bsm" style="color:var(--red)" onclick="delArt(${a.id})">删除</button></div></td></tr>`).join('')}</tbody></table><div class="pg"><button class="pgb" onclick="artPage--;articles()" ${artPage<=1?'disabled':''}>‹ 上页</button><span class="pgi">第${pageNum}/${pages}页</span><button class="pgb" onclick="artPage++;articles()" ${pageNum>=pages?'disabled':''}>下页 ›</button></div>`:emptyBox('📰','还没有文章','发布第一篇资讯')}</div></div>`}
+function openAddArticle(){openModal('发布文章/资讯',`<div class="field"><label>标题 *</label><input id="m-at" placeholder="文章标题"/></div><div class="fr"><div class="field"><label>分类</label><select id="m-ac"><option>资讯</option><option>干货</option><option>案例</option><option>公告</option><option>活动</option></select></div><div class="field"><label>类型</label><select id="m-atp"><option value="0">📝 图文</option><option value="1">🎬 视频</option></select></div></div><div class="field"><label>封面图URL</label><input id="m-acv" placeholder="https://..."/></div><div class="field"><label>正文内容</label><textarea id="m-aco" rows="4" placeholder="文章内容..."></textarea></div><div class="field"><label>发布状态</label><select id="m-ast"><option value="1">✅ 立即发布</option><option value="0">📝 保存草稿</option></select></div>`,'发布',async()=>{const title=document.getElementById('m-at').value.trim();if(!title){toast('请填写标题','er');return};const d=await api('/cms/articles',{method:'POST',body:JSON.stringify({title,category:document.getElementById('m-ac').value,type:+document.getElementById('m-atp').value,cover:document.getElementById('m-acv').value,content:document.getElementById('m-aco').value,status:+document.getElementById('m-ast').value})});if(d.code===200){toast('发布成功','ok');closeModal();articles()}else toast(d.msg,'er')})}
+function editArtStatus(id,cur){openModal('修改文章状态',`<div class="field"><label>发布状态</label><select id="m-es"><option value="1" ${cur===1?'selected':''}>✅ 已发布</option><option value="0" ${cur===0?'selected':''}>📝 草稿</option></select></div>`,'保存',async()=>{const d=await api(`/cms/articles/${id}`,{method:'PUT',body:JSON.stringify({status:+document.getElementById('m-es').value})});if(d.code===200){toast('已更新','ok');closeModal();articles()}else toast(d.msg,'er')})}
+async function delArt(id){if(!confirm('确认删除？'))return;const d=await api(`/cms/articles/${id}`,{method:'DELETE'});if(d.code===200){toast('已删除','ok');articles()}else toast(d.msg,'er')}
+async function courses(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openAddCourse()">+ 发布课程</button>`;loading();const d=await api('/cms/courses?pageNum=1&pageSize=20');const{list=[],total=0}=d.data||{};$('content').innerHTML=`<div class="sg" style="grid-template-columns:repeat(3,1fr)"><div class="sc a"><div class="sc-l">课程总数</div><div class="sc-v">${total}</div><div class="sc-s">已发布</div></div><div class="sc b"><div class="sc-l">学习人次</div><div class="sc-v">${fmtN(list.reduce((s,c)=>s+(c.learn_count||0),0))}</div><div class="sc-s">累计学习</div></div><div class="sc c"><div class="sc-l">课程收入估算</div><div class="sc-v" style="color:var(--gold)">${fmtM(list.reduce((s,c)=>s+(c.price||0)*(c.learn_count||0),0))}</div><div class="sc-s">价格×学习人数</div></div></div><div class="pn"><div class="ph"><span class="pt">🎓 课程列表（${total}门）</span><span class="pa" onclick="openAddCourse()">+ 新发布</span></div>${list.length?`<div class="tw"><table><thead><tr><th>课程名称</th><th>分类</th><th>价格</th><th>学习人数</th><th>所需等级</th><th>状态</th><th>操作</th></tr></thead><tbody>${list.map(c=>`<tr><td class="tn">${c.title}</td><td><span class="tag tpu">${c.category||'广告投放'}</span></td><td style="color:${c.price>0?'var(--gold)':'var(--green)'}">${c.price>0?fmtM(c.price):'🆓 免费'}</td><td>${fmtN(c.learn_count||0)}</td><td><span style="color:var(--accent)">Lv.${c.required_level||1}+</span></td><td><span class="tag ${c.status===1?'ton':'tdr'}">${c.status===1?'已上线':'草稿'}</span></td><td><button class="bg bsm" style="color:var(--red)" onclick="delCourse(${c.id})">删除</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="pb">${emptyBox('🎓','还没有课程','发布学习课程供优化师提升技能')}</div>`}</div>`}
+function openAddCourse(){openModal('发布学习课程',`<div class="field"><label>课程名称 *</label><input id="m-ct" placeholder="课程标题"/></div><div class="fr"><div class="field"><label>分类</label><select id="m-cc"><option>广告投放</option><option>素材制作</option><option>数据分析</option><option>账户管理</option><option>平台规则</option></select></div><div class="field"><label>价格（0=免费）</label><input id="m-cp" type="number" value="0" min="0" step="0.01"/></div></div><div class="fr"><div class="field"><label>所需等级</label><select id="m-clv"><option value="1">Lv.1+（全部）</option><option value="2">Lv.2+</option><option value="3">Lv.3+</option><option value="4">Lv.4+</option><option value="5">Lv.5专家</option></select></div><div class="field"><label>发布状态</label><select id="m-cs"><option value="1">✅ 立即上线</option><option value="0">📝 草稿</option></select></div></div><div class="field"><label>课程简介</label><textarea id="m-cd" rows="3" placeholder="课程内容介绍..."></textarea></div>`,'发布课程',async()=>{const title=document.getElementById('m-ct').value.trim();if(!title){toast('请填写课程名称','er');return};const d=await api('/cms/courses',{method:'POST',body:JSON.stringify({title,category:document.getElementById('m-cc').value,price:+document.getElementById('m-cp').value,requiredLevel:+document.getElementById('m-clv').value,status:+document.getElementById('m-cs').value,description:document.getElementById('m-cd').value})});if(d.code===200){toast('课程发布成功','ok');closeModal();courses()}else toast(d.msg,'er')})}
+async function delCourse(id){if(!confirm('确认删除课程？'))return;const d=await api(`/cms/courses/${id}`,{method:'DELETE'});if(d.code===200){toast('已删除','ok');courses()}else toast(d.msg,'er')}
+async function tasks(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openAddTask()">+ 发布任务</button>`;loading();const d=await api('/task/list?pageSize=20');const{list=[],total=0}=d.data||{};const totalReward=list.reduce((s,t)=>s+(t.reward||0)*(t.accepted_count||0),0);$('content').innerHTML=`<div class="sg"><div class="sc a"><div class="sc-l">任务总数</div><div class="sc-v">${total}</div><div class="sc-s">已发布</div></div><div class="sc b"><div class="sc-l">进行中</div><div class="sc-v" style="color:var(--green)">${list.filter(t=>t.status===1).length}</div><div class="sc-s">开放接单</div></div><div class="sc c"><div class="sc-l">已接单次数</div><div class="sc-v" style="color:var(--gold)">${fmtN(list.reduce((s,t)=>s+(t.accepted_count||0),0))}</div><div class="sc-s">优化师接单</div></div><div class="sc d"><div class="sc-l">累计酬劳</div><div class="sc-v" style="font-size:18px;color:var(--purple)">${fmtM(totalReward)}</div><div class="sc-s">待发放估算</div></div></div><div class="pn"><div class="ph"><span class="pt">💼 代投任务列表（${total}个）</span><span class="pa" onclick="openAddTask()">+ 新发布</span></div>${list.length?`<div class="tw"><table><thead><tr><th>任务名称</th><th>广告主</th><th>酬劳</th><th>名额</th><th>已接单</th><th>所需等级</th><th>截止时间</th><th>状态</th></tr></thead><tbody>${list.map(t=>`<tr><td class="tn">${t.title}</td><td style="font-size:11px;color:var(--text3)">${t.advertiser||'-'}</td><td style="color:var(--gold);font-weight:700">${fmtM(t.reward)}</td><td>${t.quota===0?'<span class="tag tbl2">不限</span>':t.quota}</td><td>${t.accepted_count||0}${t.quota>0?`<span style="color:var(--text3);font-size:10px"> / ${t.quota}</span>`:''}</td><td><span style="color:var(--accent)">Lv.${t.required_level||1}+</span></td><td style="font-size:10px;color:var(--text3)">${fmtD(t.deadline)||'长期有效'}</td><td><span class="tag ${{0:'tdr',1:'ton',2:'tof'}[t.status]||'tdr'}">${{0:'草稿',1:'进行中',2:'已截止'}[t.status]||'-'}</span></td></tr>`).join('')}</tbody></table></div>`:`<div class="pb">${emptyBox('💼','还没有发布任务','发布代投广告任务供优化师接单')}</div>`}</div>`}
+function openAddTask(){openModal('发布代投广告任务',`<div class="field"><label>任务标题 *</label><input id="m-tt" placeholder="例：Facebook信息流广告代投"/></div><div class="fr"><div class="field"><label>广告主名称</label><input id="m-ta" placeholder="广告主品牌/公司"/></div><div class="field"><label>任务酬劳（¥）</label><input id="m-tr" type="number" value="500" min="0"/></div></div><div class="fr"><div class="field"><label>名额限制（0=不限）</label><input id="m-tq" type="number" value="0" min="0"/></div><div class="field"><label>所需等级</label><select id="m-tlv"><option value="1">Lv.1+（全部）</option><option value="2">Lv.2+</option><option value="3">Lv.3+</option></select></div></div><div class="field"><label>截止时间（留空=长期）</label><input id="m-td" type="date"/></div><div class="field"><label>任务说明</label><textarea id="m-tdesc" rows="3" placeholder="投放要求、素材规格、预期目标..."></textarea></div>`,'发布任务',async()=>{const title=document.getElementById('m-tt').value.trim();if(!title){toast('请填写任务标题','er');return};const d=await api('/task/list',{method:'POST',body:JSON.stringify({title,advertiser:document.getElementById('m-ta').value,reward:+document.getElementById('m-tr').value,quota:+document.getElementById('m-tq').value,requiredLevel:+document.getElementById('m-tlv').value,deadline:document.getElementById('m-td').value||null,description:document.getElementById('m-tdesc').value})});if(d.code===200){toast('任务发布成功','ok');closeModal();tasks()}else toast(d.msg,'er')})}
+async function banners(){$('tb-acts').innerHTML=`<button class="tb-btn" onclick="openAddBanner()">+ 添加Banner</button>`;loading();const d=await api('/banner/list?position=home_top');const list=d.data||[];$('content').innerHTML=`<div class="pn"><div class="ph"><span class="pt">🖼️ 首页顶部Banner（${list.length}个）</span><span class="pa" onclick="openAddBanner()">+ 添加</span></div>${list.length?`<div class="tw"><table><thead><tr><th>标题</th><th>位置</th><th>跳转类型</th><th>排序</th><th>状态</th></tr></thead><tbody>${list.map(b=>`<tr><td class="tn">${b.title||'无标题'}</td><td style="font-size:11px">${b.position||'home_top'}</td><td><span class="tag tbl2">${['站内','外链','-','任务','资讯','课程'][b.link_type]||'-'}</span></td><td>${b.sort}</td><td><span class="tag ${b.status===1?'ton':'tof'}">${b.status===1?'显示中':'已隐藏'}</span></td></tr>`).join('')}</tbody></table></div>`:`<div class="pb">${emptyBox('🖼️','暂无Banner','添加首页轮播Banner')}</div>`}</div><div class="pn"><div class="ph"><span class="pt">📐 Banner规格说明</span></div><div class="pb"><div class="g3">${[['首页顶部','1200×400px','home_top'],['H5首页轮播','750×300px','h5_home'],['任务页顶部','1200×200px','task_top']].map(([name,size,pos])=>`<div style="padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">${name}</div><div style="font-size:12px;color:var(--accent2);margin-bottom:4px">${size}</div><div style="font-size:11px;color:var(--text3)">position: ${pos}</div></div>`).join('')}</div></div></div>`}
+function openAddBanner(){openModal('添加Banner广告位',`<div class="field"><label>标题</label><input id="m-bt" placeholder="Banner标题（选填）"/></div><div class="field"><label>图片URL *</label><input id="m-bi" placeholder="https://example.com/banner.jpg"/></div><div class="fr"><div class="field"><label>展示位置</label><select id="m-bp"><option value="home_top">首页顶部</option><option value="h5_home">H5首页</option><option value="task_top">任务页</option></select></div><div class="field"><label>排序（小在前）</label><input id="m-bso" type="number" value="0"/></div></div><div class="fr"><div class="field"><label>跳转类型</label><select id="m-blt"><option value="0">站内页面</option><option value="1">外部链接</option><option value="3">广告任务</option><option value="4">资讯文章</option><option value="5">学习课程</option></select></div><div class="field"><label>跳转地址</label><input id="m-bl" placeholder="URL或路径"/></div></div>`,'添加',async()=>{const img=document.getElementById('m-bi').value.trim();if(!img){toast('请填写图片URL','er');return};const d=await api('/banner/list',{method:'POST',body:JSON.stringify({title:document.getElementById('m-bt').value,imageUrl:img,position:document.getElementById('m-bp').value,sort:+document.getElementById('m-bso').value,linkType:+document.getElementById('m-blt').value,linkUrl:document.getElementById('m-bl').value})});if(d.code===200){toast('添加成功','ok');closeModal();banners()}else toast(d.msg,'er')})}
+async function income(){loading();const d=await api('/finance/income?pageNum=1&pageSize=30');const{list=[],total=0}=d.data||{};const ta=list.reduce((s,r)=>s+(r.amount||0),0);const typeMap={subscription:'会员订阅',course:'课程购买',task:'任务服务费',ad:'广告服务费'};const typeCls={subscription:'tbl2',course:'tpu',task:'ton',ad:'tpe'};$('content').innerHTML=`<div class="sg"><div class="sc a"><div class="sc-l">今日收入</div><div class="sc-v tg">${fmtM(list.slice(0,5).reduce((s,r)=>s+r.amount,0))}</div><div class="sc-s">实时统计</div></div><div class="sc b"><div class="sc-l">本页合计</div><div class="sc-v tg">${fmtM(ta)}</div><div class="sc-s">当前页${list.length}条</div></div><div class="sc c"><div class="sc-l">最大单笔</div><div class="sc-v" style="color:var(--gold)">${fmtM(Math.max(...list.map(r=>r.amount),0))}</div><div class="sc-s">最高记录</div></div><div class="sc d"><div class="sc-l">记录总数</div><div class="sc-v">${fmtN(total)}</div><div class="sc-s">历史流水</div></div></div><div class="pn"><div class="ph"><span class="pt">💰 收入流水明细（共${total}条）</span></div><div class="tw"><table><thead><tr><th>流水ID</th><th>类型</th><th>金额</th><th>备注</th><th>时间</th></tr></thead><tbody>${list.map(r=>`<tr><td><span class="tc">#${r.id}</span></td><td><span class="tag ${typeCls[r.type]||'tdr'}">${typeMap[r.type]||r.type}</span></td><td class="tg">${fmtM(r.amount)}</td><td style="color:var(--text3);font-size:11px">${r.remark||'-'}</td><td style="font-size:10px;color:var(--text3)">${r.created_at||'-'}</td></tr>`).join('')}</tbody></table></div></div>`}
+async function payout(){loading();const d=await api('/finance/payout?pageNum=1&pageSize=30');const{list=[],total=0}=d.data||{};const pending=list.filter(r=>r.status===0).length;$('content').innerHTML=`<div class="sg"><div class="sc a"><div class="sc-l">待审核</div><div class="sc-v" style="color:var(--amber)">${pending}</div><div class="sc-s">等待处理</div></div><div class="sc b"><div class="sc-l">已结算</div><div class="sc-v tg">${list.filter(r=>r.status===1).length}</div><div class="sc-s">本页已结算</div></div><div class="sc c"><div class="sc-l">本页合计支出</div><div class="sc-v" style="color:var(--red)">${fmtM(list.reduce((s,r)=>s+r.amount,0))}</div><div class="sc-s">支出金额</div></div><div class="sc d"><div class="sc-l">记录总数</div><div class="sc-v">${fmtN(total)}</div><div class="sc-s">历史记录</div></div></div><div class="pn"><div class="ph"><span class="pt">💳 支出结算明细（共${total}条）</span></div><div class="tw"><table><thead><tr><th>ID</th><th>类型</th><th>金额</th><th>状态</th><th>备注</th><th>时间</th><th>操作</th></tr></thead><tbody>${list.map(r=>`<tr><td><span class="tc">#${r.id}</span></td><td>${r.type==='task'?'🎯 任务酬劳':'💸 提现申请'}</td><td style="color:var(--amber);font-weight:600">${fmtM(r.amount)}</td><td><span class="tag ${{0:'tpe',1:'ton',2:'tof'}[r.status]||'tdr'}">${{0:'待审核',1:'已结算',2:'已拒绝'}[r.status]||'-'}</span></td><td style="font-size:11px;color:var(--text3)">${r.remark||'-'}</td><td style="font-size:10px;color:var(--text3)">${r.created_at||'-'}</td><td>${r.status===0?`<div style="display:flex;gap:4px"><button class="bg bsm" style="color:var(--green)" onclick="toast('对接中','in')">结算</button><button class="bg bsm" style="color:var(--red)" onclick="toast('对接中','in')">拒绝</button></div>`:'-'}</td></tr>`).join('')}</tbody></table></div></div>`}
+async function active(){loading();const[wd,md]=await Promise.all([api('/stats/active?period=week'),api('/stats/active?period=month')]);const ws=wd.data||{},wData=ws.data||[];const ms=md.data||{},mData=ms.data||[];const maxD=Math.max(...mData.map(d=>d.dau),1);$('content').innerHTML=`<div class="sg"><div class="sc a"><div class="sc-l">日均活跃（本周）</div><div class="sc-v">${fmtN(ws.avgDau||0)}</div><div class="sc-s">DAU</div></div><div class="sc b"><div class="sc-l">日均时长（本周）</div><div class="sc-v">${ws.avgDuration||0}<span style="font-size:14px"> 分</span></div><div class="sc-s">人均</div></div><div class="sc c"><div class="sc-l">月累计活跃</div><div class="sc-v" style="color:var(--gold)">${fmtN(mData.reduce((s,d)=>s+d.dau,0))}</div><div class="sc-s">近30天人次</div></div><div class="sc d"><div class="sc-l">月均时长</div><div class="sc-v" style="color:var(--purple)">${ms.avgDuration||0}<span style="font-size:14px"> 分</span></div><div class="sc-s">近30天人均</div></div></div><div class="pn"><div class="ph"><span class="pt">📈 日活跃用户趋势（近30天）</span></div><div class="pb"><div class="ch" id="ch-dau"></div></div></div><div class="g2"><div class="pn"><div class="ph"><span class="pt">📊 本周每日明细</span></div><div class="tw"><table><thead><tr><th>日期</th><th>日活跃</th><th>平均时长</th></tr></thead><tbody>${wData.map(d=>`<tr><td>${d.date}</td><td style="color:var(--accent2);font-weight:600">${fmtN(d.dau)}</td><td>${d.duration} 分钟</td></tr>`).join('')}</tbody></table></div></div><div class="pn"><div class="ph"><span class="pt">🕐 使用时长分布</span></div><div class="pb">${['0-10分钟','10-30分钟','30-60分钟','60分钟+'].map((lbl,i)=>{const pct=[28,35,25,12][i];const clr=['var(--accent)','var(--green)','var(--gold)','var(--purple)'][i];return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px">${lbl}</span><span style="font-size:12px;color:var(--text3)">${pct}%</span></div><div class="prog"><div class="prog-bar" style="width:${pct}%;background:${clr}"></div></div></div>`}).join('')}</div></div></div>`;const ca=document.getElementById('ch-dau');if(ca&&mData.length){ca.innerHTML=mData.map(d=>`<div class="bw"><div class="bar bbl" style="height:${Math.round(d.dau/maxD*158)+3}px" title="${d.dau}人"></div><div class="bl">${d.date}</div></div>`).join('')}}
+
+// ══════════════════════════════════════
+// ── 资质审核 ──────────────────────────
+// ══════════════════════════════════════
+async function audit(){
+  $('tb-acts').innerHTML=''
+  loading()
+  const[sd,ld]=await Promise.all([api('/audit/stats'),api('/audit/list?pageSize=20&status=0')])
+  const s=sd.data||{},list=ld.data?.list||[],total=ld.data?.total||0
+  const sMap={0:'审核中',1:'已通过',2:'已拒绝'},sCls={0:'tpe',1:'ton',2:'tof'}
+
+  // 更新角标
+  if(s.pending>0){
+    const b=document.getElementById('audit-badge')
+    if(b){b.textContent=s.pending;b.style.display='grid'}
+  }
+
+  $('content').innerHTML=`
+    <div class="sg" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc a"><div class="sc-l">待审核</div><div class="sc-v" style="color:var(--amber)">${s.pending||0}</div><div class="sc-s">等待处理</div></div>
+      <div class="sc b"><div class="sc-l">已通过</div><div class="sc-v tg">${s.approved||0}</div><div class="sc-s">审核通过</div></div>
+      <div class="sc d"><div class="sc-l">已拒绝</div><div class="sc-v" style="color:var(--red)">${s.rejected||0}</div><div class="sc-s">需重新提交</div></div>
+      <div class="sc c"><div class="sc-l">总计</div><div class="sc-v">${s.total||0}</div><div class="sc-s">全部申请</div></div>
+    </div>
+    <div class="pn">
+      <div class="fb">
+        <select class="fi" id="aud-status" onchange="loadAuditList(this.value)">
+          <option value="0">⏳ 待审核</option>
+          <option value="1">✅ 已通过</option>
+          <option value="2">❌ 已拒绝</option>
+          <option value="">全部</option>
+        </select>
+        <span class="fic">共 <b style="color:var(--text)">${total}</b> 条</span>
+      </div>
+      <div class="tw" id="audit-table">
+        ${renderAuditTable(list, sMap, sCls)}
+      </div>
+    </div>`
+}
+
+function renderAuditTable(list,sMap,sCls){
+  if(!list.length) return '<div style="padding:30px;text-align:center;color:var(--text3)">暂无审核申请</div>'
+  return `<table>
+    <thead><tr><th>申请人</th><th>用户名</th><th>真实姓名</th><th>手机</th><th>工作经验</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>${list.map(r=>`<tr>
+      <td class="tn">${r.nickname||r.username}</td>
+      <td><span class="tc">${r.username}</span></td>
+      <td>${r.real_name||'-'}</td>
+      <td style="font-size:11px">${r.phone||'-'}</td>
+      <td style="font-size:11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.work_experience||'-'}</td>
+      <td style="font-size:10px;color:var(--text3)">${(r.submitted_at||'').substring(0,16)}</td>
+      <td><span class="tag ${(sCls||{})[r.status]||'tdr'}">${(sMap||{})[r.status]||'-'}</span></td>
+      <td><div style="display:flex;gap:4px">
+        <button class="bg bsm" onclick="viewAudit(${r.id},'${(r.real_name||'').replace(/'/g,'')}')" >详情</button>
+        ${r.status===0?`
+        <button class="bg bsm" style="color:var(--green)" onclick="approveAudit(${r.id})">通过</button>
+        <button class="bg bsm" style="color:var(--red)" onclick="rejectAudit(${r.id})">拒绝</button>
+        `:''}
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table>`
+}
+
+async function loadAuditList(status){
+  const url='/audit/list?pageSize=20'+(status!==''?'&status='+status:'')
+  const d=await api(url);const list=d.data?.list||[]
+  const sMap={0:'审核中',1:'已通过',2:'已拒绝'},sCls={0:'tpe',1:'ton',2:'tof'}
+  document.getElementById('audit-table').innerHTML=renderAuditTable(list,sMap,sCls)
+}
+
+async function viewAudit(id,name){
+  // 从列表中读详情
+  const d=await api('/audit/list?pageSize=100')
+  const row=(d.data?.list||[]).find(r=>r.id===id)||{}
+  openModal(`审核详情 - ${name||''}`,`
+    <div class="info-row"><div class="info-label">申请人</div><div class="info-val">${row.nickname||row.username||'-'}</div></div>
+    <div class="info-row"><div class="info-label">用户名</div><div class="info-val tc">${row.username||'-'}</div></div>
+    <div class="info-row"><div class="info-label">真实姓名</div><div class="info-val">${row.real_name||'-'}</div></div>
+    <div class="info-row"><div class="info-label">手机号</div><div class="info-val">${row.phone||'-'}</div></div>
+    <div class="info-row"><div class="info-label">工作经验</div><div class="info-val" style="white-space:pre-wrap;font-size:12px">${row.work_experience||'-'}</div></div>
+    <div class="info-row"><div class="info-label">平台经验</div><div class="info-val" style="white-space:pre-wrap;font-size:12px">${row.platform_exp||'-'}</div></div>
+    <div class="info-row"><div class="info-label">提交时间</div><div class="info-val" style="font-size:11px">${row.submitted_at||'-'}</div></div>
+    <div class="info-row"><div class="info-label">审核结果</div><div class="info-val"><span class="tag ${{0:'tpe',1:'ton',2:'tof'}[row.status]||'tdr'}">${{0:'审核中',1:'已通过',2:'已拒绝'}[row.status]||'-'}</span></div></div>
+    ${row.reject_reason?`<div class="info-row"><div class="info-label">拒绝原因</div><div class="info-val" style="color:var(--red)">${row.reject_reason}</div></div>`:''}
+    ${row.status===0?`<div style="display:flex;gap:8px;margin-top:4px">
+      <button class="bp" style="flex:1" onclick="approveAudit(${id});closeModal()">✅ 审核通过</button>
+      <button class="bd" style="flex:1" onclick="closeModal();rejectAudit(${id})">❌ 拒绝申请</button>
+    </div>`:''}
+  `,'关闭',closeModal)
+}
+
+async function approveAudit(id){
+  const d=await api(`/audit/${id}/approve`,{method:'POST'})
+  if(d.code===200){toast('已通过审核','ok');audit()}else toast(d.msg,'er')
+}
+
+function rejectAudit(id){
+  openModal('拒绝原因',`<div class="field"><label>请填写拒绝原因（将通知申请人）</label>
+    <textarea id="rj-reason" rows="3" placeholder="例：资料不完整，请补充工作经验证明..."></textarea></div>`,
+  '确认拒绝',async()=>{
+    const reason=document.getElementById('rj-reason').value.trim()||'不符合要求'
+    const d=await api(`/audit/${id}/reject`,{method:'POST',body:JSON.stringify({reason})})
+    if(d.code===200){toast('已拒绝','ok');closeModal();audit()}else toast(d.msg,'er')
+  })
+}
+
+// ══════════════════════════════════════
+// ── 提现审批 ──────────────────────────
+// ══════════════════════════════════════
+async function withdraw_admin(){
+  $('tb-acts').innerHTML=''
+  loading()
+  const d=await api('/withdraw/list?all=1&pageSize=30')
+  const list=d.data?.list||[],total=d.data?.total||0
+  const pending=list.filter(r=>r.status===0)
+  const sMap={0:'待审批',1:'已结算',2:'已拒绝'},sCls={0:'tpe',1:'ton',2:'tof'}
+
+  $('content').innerHTML=`
+    <div class="sg" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc a"><div class="sc-l">待审批</div><div class="sc-v" style="color:var(--amber)">${pending.length}</div><div class="sc-s">等待处理</div></div>
+      <div class="sc b"><div class="sc-l">待审批金额</div><div class="sc-v tg" style="font-size:18px">${fmtM(pending.reduce((s,r)=>s+r.amount,0))}</div><div class="sc-s">合计</div></div>
+      <div class="sc c"><div class="sc-l">已结算笔数</div><div class="sc-v" style="color:var(--gold)">${list.filter(r=>r.status===1).length}</div><div class="sc-s">本页</div></div>
+      <div class="sc d"><div class="sc-l">记录总数</div><div class="sc-v">${fmtN(total)}</div><div class="sc-s">历史申请</div></div>
+    </div>
+    <div class="pn">
+      <div class="ph"><span class="pt">💳 提现申请列表（共${total}条）</span></div>
+      <div class="tw"><table>
+        <thead><tr><th>申请人</th><th>用户名</th><th>提现金额</th><th>方式</th><th>收款账号</th><th>真实姓名</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${list.map(r=>`<tr>
+          <td class="tn">${r.nickname||r.username}</td>
+          <td><span class="tc">${r.username}</span></td>
+          <td style="color:var(--amber);font-weight:700">${fmtM(r.amount)}</td>
+          <td style="font-size:11px">${{alipay:'💙支付宝',wechat:'💚微信',bank:'🏦银行卡'}[r.method]||r.method}</td>
+          <td style="font-size:11px;font-family:monospace">${r.account||'-'}</td>
+          <td>${r.real_name||'-'}</td>
+          <td style="font-size:10px;color:var(--text3)">${(r.applied_at||'').substring(0,16)}</td>
+          <td><span class="tag ${sCls[r.status]||'tdr'}">${sMap[r.status]||'-'}</span></td>
+          <td><div style="display:flex;gap:4px">${r.status===0?`
+            <button class="bg bsm" style="color:var(--green)" onclick="approveWithdraw(${r.id})">结算</button>
+            <button class="bg bsm" style="color:var(--red)" onclick="rejectWithdraw(${r.id})">拒绝</button>
+          `:'-'}</div></td>
+        </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>`
+}
+
+async function approveWithdraw(id){
+  if(!confirm('确认结算该提现申请？'))return
+  const d=await api(`/withdraw/${id}/approve`,{method:'POST'})
+  if(d.code===200){toast('已批准结算','ok');withdraw_admin()}else toast(d.msg,'er')
+}
+
+function rejectWithdraw(id){
+  openModal('拒绝提现',`<div class="field"><label>拒绝原因（余额将自动退回）</label>
+    <textarea id="wr-reason" rows="2" placeholder="例：账号信息有误，请重新申请..."></textarea></div>`,
+  '确认拒绝',async()=>{
+    const reason=document.getElementById('wr-reason').value||'不符合提现条件'
+    const d=await api(`/withdraw/${id}/reject`,{method:'POST',body:JSON.stringify({reason})})
+    if(d.code===200){toast('已拒绝，余额已退回','ok');closeModal();withdraw_admin()}else toast(d.msg,'er')
+  })
+}
+
+function doLogout(){localStorage.removeItem('token');localStorage.removeItem('userInfo');location.href='/login'}
+nav('dashboard',document.querySelector('.ni'))
+</script>
+</body>
+</html>
